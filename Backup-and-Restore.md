@@ -1,0 +1,51 @@
+# Backup and Restore
+
+正式恢复基线在私有仓：
+
+- `jacob-sheng/nanobot-workspace-skills`
+
+这页只讲恢复语义，不替代私有仓 README。
+
+## snapshot 覆盖什么
+
+- `skills/` 快照
+- `profiles/hera/home_overlay/`
+- `profiles/hera/root_overlay/`
+- `profiles/hera/mem0/semantic_memories.json`
+- `profiles/hera/secrets/`
+- `manifests/repos.lock.yaml`
+- `~/.nanobot/weixin-auth/`
+- `~/.config/gws/`
+- `~/.config/toot/`
+- `~/.summarize/`
+- 本地运维脚本与 systemd unit
+
+## 不覆盖什么
+
+- `~/.nanobot/bridge/` 运行产物
+- append 式本地日志
+- 临时缓存和可重建 node_modules / pycache
+
+## 恢复语义
+
+- restore 是 commit-based，不是 branch-based
+- `/opt/ai-stack` 下的源码仓会按锁定 commit 恢复
+- Weixin bridge 会从恢复后的 `nanobot` 源码本地重建
+- `weixin-auth`、`gws`、`toot` 这些 auth state 会恢复，但如果上游 token 失效，仍可能要求重新授权
+- `MEMORY.md` 不是主长期记忆来源；长期记忆以导出的 Mem0 为主
+
+## 当前恢复入口
+
+干净机器上的主入口是私有仓 README：
+
+- `nanobot-workspace-skills/README.md`
+
+以及：
+
+- `scripts/bootstrap_restore.sh`
+
+## 运维注意
+
+- 当前 GitHub snapshot 是唯一正式灾备链
+- 本地 rsync 备份链已退役
+- `daily-digest` 恢复后默认是 `06:30`，Telegram + Weixin 双发
