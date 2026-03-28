@@ -86,6 +86,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 - `gws` 已接入 Gmail / Drive / Calendar
 - `summarize` 已接入 AxonHub 的 OpenAI-compatible 路径
 - `mastodon` 已接入，支持读时间线、关注、点赞、收藏
+- `Exa-Search` 已接入，走第三方中转 `exapool.chengtx.vip`
 - 当前还有两条随机社交分享任务：
   - `mastodon_daily_share`
   - `bilibili_daily_share`

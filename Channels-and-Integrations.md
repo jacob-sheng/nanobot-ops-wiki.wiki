@@ -85,6 +85,14 @@
   - `~/.summarize/config.json`
 - 当前走 AxonHub 的 OpenAI-compatible 路径，不走 Google-native Gemini API
 
+## Exa-Search（联网检索）
+
+- 当前通过第三方中转池接入（`exapool.chengtx.vip`）
+- key 与 base URL 通过 `/etc/default/nanobot` 注入 gateway 服务
+- 脚本：`skills/Exa-Search/scripts/exa_search.py`
+- 用法：agent 自动调用，或手动 `--query "..." --num-results 5`
+- 如需详细页面内容，Exa 返回后再用 `web_fetch` 抓取
+
 ## Provider / Embedding
 
 - 主聊天 provider：
