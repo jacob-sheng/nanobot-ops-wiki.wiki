@@ -27,7 +27,7 @@
 |---|---|
 | `~/axonhub.key` | AxonHub API key |
 | `~/NIM.key` | NVIDIA NIM embeddings key |
-| `/etc/default/nanobot` | systemd 运行时环境变量：`EXA_API_KEY`（中转池 key）、`EXA_BASE_URL`（中转端点） |
+| `/etc/default/nanobot` | systemd 运行时环境变量：`EXA_API_KEY` + `EXA_BASE_URL`（当前 Exa 中转池组合） |
 | `/usr/local/etc/xray/client-telegram.json` | Xray 回滚配置（非主链路） |
 
 ## 运行时与数据路径
@@ -35,9 +35,11 @@
 | 路径 | 内容 |
 |---|---|
 | `~/.nanobot/workspace/` | prompts、skills、sessions、daily digest 服务脚本 |
+| `~/.nanobot/workspace/skills/Exa-Search/` | 现网 live Exa skill |
 | `~/.nanobot/workspace/sessions/` | 各聊天会话历史 JSONL |
 | `~/.nanobot/media/` | 入站媒体缓存 |
 | `~/.nanobot/bridge/` | Weixin bridge 运行目录（**非备份对象，从源码重建**） |
+| `~/nanobot-workspace-skills/skills/Exa-Search/` | restore 时会回铺到 workspace 的 Exa skill 来源 |
 | `profiles/hera/mem0/semantic_memories.json` | 私有备份仓里的 Mem0 导出 |
 
 ## 权限原则

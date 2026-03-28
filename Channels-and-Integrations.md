@@ -49,9 +49,11 @@
 
 ### Exa-Search（联网检索）
 
-- 通过第三方中转池接入：`exapool.chengtx.vip`
-- key + base URL 通过 `/etc/default/nanobot` 注入 gateway
-- 脚本：`skills/Exa-Search/scripts/exa_search.py`
+- 现网 live skill：`~/.nanobot/workspace/skills/Exa-Search/scripts/exa_search.py`
+- restore 来源：`~/nanobot-workspace-skills/skills/Exa-Search/scripts/exa_search.py`
+- 当前通过第三方中转池接入：`exapool.chengtx.vip`
+- `EXA_API_KEY` + `EXA_BASE_URL` 通过 `/etc/default/nanobot` 注入 gateway
+- 对当前这台机器，缺少 `EXA_BASE_URL` 会退回官方 Exa 端点并导致中转池 key 鉴权失败
 - 如需详细内容，Exa 返回后再用 `web_fetch` 抓取
 
 ### summarize

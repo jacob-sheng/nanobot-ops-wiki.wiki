@@ -121,7 +121,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 | Google Workspace | ✅ | Gmail / Drive / Calendar |
 | Mastodon | ✅ | 读时间线、关注、点赞、收藏 |
 | Bilibili | ✅ | 首页推荐，依赖登录态 |
-| Exa-Search | ✅ | 第三方中转 `exapool.chengtx.vip` |
+| Exa-Search | ✅ | 现网 live skill + 第三方中转 `exapool.chengtx.vip` |
 | summarize | ✅ | AxonHub OpenAI-compatible |
 | 每日天气 | ✅ | 06:30，Telegram + Weixin 双发 |
 | Mastodon 随机分享 | ✅ | 08:00-20:00 随机，Telegram 主发 + Weixin 镜像 |
@@ -139,13 +139,15 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 /opt/ai-stack/nanobot-telegram-planbridge  ← PlanBridge 实现
 ~/.nanobot/config.json             ← 主聊天配置
 ~/.nanobot/workspace/              ← prompts / skills / sessions
+~/.nanobot/workspace/skills/Exa-Search/  ← 现网 live Exa skill
 ~/.nanobot/workspace/cron/jobs.json   ← 社交分享等 cron 注册
 ~/.nanobot/weixin-auth/            ← 微信登录态
 ~/.nanobot/bilibili-auth/          ← Bilibili 登录态
 ~/.config/gws/                     ← GWS 认证
 ~/.config/toot/                    ← Mastodon 认证
-/etc/default/nanobot               ← Exa-Search 等运行时环境变量
+/etc/default/nanobot               ← Exa 的 `EXA_API_KEY` + `EXA_BASE_URL` 等运行时环境变量
 ~/nanobot-workspace-skills/         ← 灾备控制仓（本地 checkout）
+~/nanobot-workspace-skills/skills/Exa-Search/  ← restore 时回铺到 workspace 的 Exa skill 来源
 ```
 
 ---
