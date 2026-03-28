@@ -7,13 +7,13 @@
 - 主程序：`nanobot`
 - 主源码仓：`/opt/ai-stack/nanobot`
 - 备份/恢复控制仓：`/home/Hera/nanobot-workspace-skills`
-- 公开运维文档仓：`/home/Hera/nanobot-ops-wiki`
+- 公开运维文档仓：`/home/Hera/nanobot-ops-wiki.wiki`
 - 默认聊天模型：`ollama/kimi-k2.5`
 - 主 provider：`custom`，实际走 AxonHub
 - Telegram：走 `telegram_planbridge`，不是内置 Telegram channel
 - Weixin：已启用，走本地 bridge + `nanobot-weixin-bridge.service`
 - 每日天气：`06:30`，Telegram + Weixin 双发
-- Mastodon 随机分享：每天 `08:00-20:00` 之间随机一次，Telegram 私聊静默执行
+- Mastodon / Bilibili 随机分享：每天 `08:00-20:00` 之间各自随机一次，Telegram 主发 + Weixin 镜像，静默执行
 - 长期记忆：已启用 semantic memory（Mem0 / NIM embeddings）
 - Node 运行时：默认 `/usr/local/bin/node`，版本线为 Node 22
 - Telegram 当前已验证可裸连，不再依赖本地 Xray SOCKS 代理

@@ -101,8 +101,8 @@
   - Telegram PlanBridge 相关实现
 - `/home/Hera/nanobot-workspace-skills`
   - 私有备份与恢复控制仓
-- `/home/Hera/nanobot-ops-wiki`
-  - 公开运维文档仓
+- `/home/Hera/nanobot-ops-wiki.wiki`
+  - 公开运维文档仓（GitHub Wiki checkout）
 
 ## 关系速记
 
