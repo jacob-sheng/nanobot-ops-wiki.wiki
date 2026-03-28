@@ -7,30 +7,45 @@
 ## 架构总览
 
 ```
-                      ┌─────────────────────────────┐
-                      │   nanobot-gateway.service    │
-                      │   (agent loop / memory /     │
-                      │    Telegram / Weixin channel) │
-                      └────┬──────────┬─────────┬───┘
-                           │          │         │
-              ┌────────────┘   ┌──────┘         └──────────┐
-              ▼                ▼                            ▼
-   nanobot-weixin-bridge   codex-listener           workspace cron
-   .service                .service                 (jobs.json)
-   (本地微信 bridge)       (Codex 委托 API)         ├─ mastodon_daily_share
-                                                    └─ bilibili_daily_share
-
-   daily-digest.timer ──► daily-digest.service (06:30 天气双发)
-   hera-skills-backup.timer ──► snapshot_source_machine.sh (每 3 天备份)
+  用户
+   │
+   ├── Telegram ──► telegram_planbridge ─┐ （自改 channel，非内置 telegram）
+   │                  ▲                  │
+   │                  │ plan_bridge API   │
+   │                  ▼                  │
+   │              codex-listener ◄───────┤
+   │              .service               │
+   │              (Codex 委托 +          │
+   │               PlanBridge 后端)      │
+   │                                     ▼
+   │                          ┌─────────────────────────┐
+   │                          │  nanobot-gateway.service │
+   │                          │  (agent loop / memory /  │
+   │                          │   channel 接入)          │
+   │                          └──────┬──────────┬───────┘
+   │                                 │          │
+   └── Weixin ──► nanobot-weixin     │    workspace cron
+                  -bridge.service    │    (jobs.json)
+                  (本地 bridge,       │    ├─ mastodon_daily_share
+                   非上游 direct)     │    └─ bilibili_daily_share
+                                     │
+                            ┌────────┘
+                            ▼
+              daily-digest.timer ──► 06:30 天气双发
+              hera-skills-backup.timer ──► 每 3 天快照
 ```
+
+> ⚠️ Telegram 聊天**不走**内置 `telegram` channel，走的是自改的 **`telegram_planbridge`**，
+> 其计划流后端由 `codex-listener.service` 提供。
 
 ## 主链路服务
 
 | 服务 | 职责 | 工作目录 |
 |---|---|---|
-| `nanobot-gateway.service` | 主网关：agent loop、provider 调用、semantic memory、Telegram + Weixin 接入 | `/opt/ai-stack/nanobot` |
+| `nanobot-gateway.service` | 主网关：agent loop、provider 调用、semantic memory、channel 接入 | `/opt/ai-stack/nanobot` |
+| `telegram_planbridge` channel | Telegram 聊天入口（自改 channel），内置计划流 + Codex 委托集成 | `/opt/ai-stack/nanobot-telegram-planbridge` |
+| `codex-listener.service` | PlanBridge 后端 + Codex 委托 API，与 telegram_planbridge 联动 | `/opt/ai-stack/codex-listener` |
 | `nanobot-weixin-bridge.service` | 微信桥：扫码登录态复用、bridge websocket、图片入站下载与解密 | `~/.nanobot/bridge` |
-| `codex-listener.service` | Codex 委托 API：复杂任务下发、plan_bridge、与 Telegram 计划流联动 | `/opt/ai-stack/codex-listener` |
 
 ## 定时任务
 
