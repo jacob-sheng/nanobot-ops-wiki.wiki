@@ -1,8 +1,60 @@
 # Quick Start
 
-这页面向“刚接手这台机器的人”。目标是 5 分钟内确认系统是否活着、知道去哪里看日志、知道最小恢复动作是什么。
+本页面向「刚接手这台机器的人」。  
+无论你是要**从零恢复**还是**确认系统健康**，跟着下面的步骤走就行。
 
-## 1. 先确认关键服务
+---
+
+## 从零恢复（干净机器 → 全量上线）
+
+### 1. 前置条件
+
+- 一台 **Debian 13 / Ubuntu** 机器
+- 有 `root` 权限
+- 能访问 GitHub（clone 私有仓需要对应的 SSH key 或 token）
+
+### 2. 拉取恢复仓库
+
+```bash
+git clone https://github.com/jacob-sheng/nanobot-workspace-skills.git
+cd nanobot-workspace-skills
+```
+
+### 3. 一键恢复
+
+```bash
+sudo ./scripts/bootstrap_restore.sh --user Hera
+```
+
+这条命令会自动完成以下全部步骤：
+
+| 阶段 | 做什么 |
+|---|---|
+| 系统依赖 | 安装 git / python3 / Node 22 / npm / xray 等 |
+| 源码仓库 | 按 `manifests/repos.lock.yaml` 锁定的 commit clone 三个仓库到 `/opt/ai-stack/` |
+| Python 环境 | 为 nanobot、codex-listener 创建 venv 并 editable install |
+| Helper CLI | 安装 toot（Mastodon）、gws（Google Workspace）、summarize、bilibili-cli venv |
+| Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin-auth、bilibili-auth 等 |
+| Root overlay | 恢复 systemd units、`/etc/default/nanobot`、journald 日志策略 |
+| 路径改写 | 自动把快照里的用户名/路径替换为当前机器的值 |
+| Mem0 | 导入语义记忆到 Qdrant |
+| Weixin bridge | 从 nanobot 源码本地重建 bridge bundle |
+| 服务启动 | enable + start gateway / weixin-bridge / codex-listener / timers |
+
+> **恢复完成后**，跳到 §4 验证系统健康。
+
+### 3a. 恢复后可能需要手动处理的
+
+- **Weixin**：如果登录态过期，需要重新扫码。看 [Weixin Runbook](Weixin-Runbook)
+- **Bilibili**：如果 cookie 过期，下次自动分享任务会通过 Telegram 提醒你重新登录
+- **GWS / Mastodon**：如果上游 token 过期，按各自 CLI 提示重新授权
+- **Telegram**：当前默认裸连，不需要代理。如果网络不通，参见 [Upgrade and Rollback](Upgrade-and-Rollback) 里的 Xray 回滚材料
+
+---
+
+## 确认系统健康
+
+### 4. 检查关键服务
 
 ```bash
 systemctl is-active \
@@ -13,104 +65,95 @@ systemctl is-active \
   hera-skills-backup.timer
 ```
 
-正常预期：
+**预期全部返回 `active`。** 任何一个不是 active，先看 §5 日志，再用 §6 重启。
 
-- `nanobot-gateway.service`: `active`
-- `nanobot-weixin-bridge.service`: `active`
-- `codex-listener.service`: `active`
-- `daily-digest.timer`: `active`
-- `hera-skills-backup.timer`: `active`
-
-## 2. 再看最关键的日志
+### 5. 看关键日志
 
 ```bash
+# 主网关（最重要）
 journalctl -u nanobot-gateway.service -n 100 --no-pager
+
+# 微信桥
 journalctl -u nanobot-weixin-bridge.service -n 100 --no-pager
+
+# Codex 委托
 journalctl -u codex-listener.service -n 100 --no-pager
+
+# 最近一次天气推送
 journalctl -u daily-digest.service -n 50 --no-pager
 ```
 
-重点关注：
+**重点关注**：
 
-- gateway 日志里有没有 `Connected to Weixin bridge`
-- Weixin bridge 有没有持续报 `monitor_error` 或 `send_*_failed`
-- daily digest 最近一次是否有 Telegram 和 Weixin 发送结果
+- gateway 有没有 `Connected to Weixin bridge` → 说明微信链路通了
+- weixin-bridge 有没有持续报 `monitor_error` / `send_*_failed` → 说明发送链路有问题
+- daily-digest 最近一次有没有 Telegram + Weixin 发送结果 → 说明推送正常
 
-## 3. 常用重启动作
+---
+
+## 常用运维操作
+
+### 6. 重启服务
 
 ```bash
-sudo systemctl restart nanobot-weixin-bridge.service
+# 单独重启某个服务
 sudo systemctl restart nanobot-gateway.service
+sudo systemctl restart nanobot-weixin-bridge.service
 sudo systemctl restart codex-listener.service
 sudo systemctl restart daily-digest.timer
 ```
 
-如果只是天气推送要补发一次：
+### 7. 手动补发一次天气
 
 ```bash
 sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
   /home/Hera/.nanobot/workspace/services/daily-digest/daily_digest.py
 ```
 
-## 4. 关键路径
+---
+
+## 当前接入速览
+
+| 能力 | 状态 | 备注 |
+|---|---|---|
+| Telegram | ✅ | 走 `telegram_planbridge`，裸连 |
+| Weixin | ✅ | 本地 bridge，非上游 direct channel |
+| Google Workspace | ✅ | Gmail / Drive / Calendar |
+| Mastodon | ✅ | 读时间线、关注、点赞、收藏 |
+| Bilibili | ✅ | 首页推荐，依赖登录态 |
+| Exa-Search | ✅ | 第三方中转 `exapool.chengtx.vip` |
+| summarize | ✅ | AxonHub OpenAI-compatible |
+| 每日天气 | ✅ | 06:30，Telegram + Weixin 双发 |
+| Mastodon 随机分享 | ✅ | 08:00-20:00 随机，Telegram 主发 + Weixin 镜像 |
+| Bilibili 随机分享 | ✅ | 08:00-20:00 随机，Telegram 主发 + Weixin 镜像 |
+| 默认模型 | — | `ollama/kimi-k2.5`，AxonHub custom |
+| 语义记忆 | ✅ | Mem0 + NVIDIA NIM embeddings |
+
+---
+
+## 关键路径速查
 
 ```text
-/opt/ai-stack/nanobot
-/opt/ai-stack/codex-listener
-/opt/ai-stack/nanobot-telegram-planbridge
-/home/Hera/.nanobot/config.json
-/home/Hera/.nanobot/workspace
-/home/Hera/.nanobot/bilibili-auth
-/home/Hera/.nanobot/venvs/bilibili-cli
-/home/Hera/.nanobot/weixin-auth
-/home/Hera/.config/gws
-/home/Hera/.summarize
-/home/Hera/nanobot-workspace-skills
+/opt/ai-stack/nanobot              ← 主程序源码
+/opt/ai-stack/codex-listener       ← 任务桥源码
+/opt/ai-stack/nanobot-telegram-planbridge  ← PlanBridge 实现
+~/.nanobot/config.json             ← 主聊天配置
+~/.nanobot/workspace/              ← prompts / skills / sessions
+~/.nanobot/workspace/cron/jobs.json   ← 社交分享等 cron 注册
+~/.nanobot/weixin-auth/            ← 微信登录态
+~/.nanobot/bilibili-auth/          ← Bilibili 登录态
+~/.config/gws/                     ← GWS 认证
+~/.config/toot/                    ← Mastodon 认证
+/etc/default/nanobot               ← Exa-Search 等运行时环境变量
+~/nanobot-workspace-skills/         ← 灾备控制仓（本地 checkout）
 ```
 
-补充：
+---
 
-- Weixin 对话历史在 `~/.nanobot/workspace/sessions/`
-- Weixin 登录态和 bridge 路由状态在 `~/.nanobot/weixin-auth/`
-- Bilibili helper 执行环境在 `~/.nanobot/venvs/bilibili-cli/`
-- 语义记忆导出在备份仓库 `profiles/hera/mem0/semantic_memories.json`
+## 不要做什么
 
-## 5. 当前接入现状
-
-- 默认聊天模型：`ollama/kimi-k2.5`
-- 主 provider：AxonHub custom
-- Telegram 当前走 `telegram_planbridge`
-- Telegram 当前已验证裸连可用，不再依赖 `xray-client-telegram.service`
-- Weixin 当前已启用，本地 bridge 已对齐腾讯官方图片入站协议
-- `daily-digest` 当前 `06:30` 发送，Telegram + Weixin 双发
-- `gws` 已接入 Gmail / Drive / Calendar
-- `summarize` 已接入 AxonHub 的 OpenAI-compatible 路径
-- `mastodon` 已接入，支持读时间线、关注、点赞、收藏
-- `Exa-Search` 已接入，走第三方中转 `exapool.chengtx.vip`
-- 当前还有两条随机社交分享任务：
-  - `mastodon_daily_share`
-  - `bilibili_daily_share`
-  - 两者都在 `08:00-20:00 Asia/Shanghai` 内随机一次
-  - 两者都主发 Telegram，并镜像到 Weixin
-  - 两者都 `sendProgress=false`，所以只会看到最终分享，不会看到执行过程
-  - Bilibili 依赖登录态首页推荐；登录失效时只发 Telegram 登录提醒
-  - Bilibili helper venv 按 `skills/bilibili-daily-share/requirements-bilibili-cli.lock.txt` 重建，并固定要求 `httpx`
-
-## 6. 恢复入口
-
-正式恢复基线在：
-
-- 仓库：`jacob-sheng/nanobot-workspace-skills`
-- 本地路径：`/home/Hera/nanobot-workspace-skills`
-
-从干净机器恢复时，优先看主仓 README：
-
-- `/home/Hera/nanobot-workspace-skills/README.md`
-
-## 7. 不要做什么
-
-- 不要把 secrets 真值写进 wiki。
-- 不要直接编辑 `~/.nanobot/bridge` 里的运行产物；应从 `nanobot` 源码重建。
-- 不要把 provider 切回 `auto` 配合 `ollama/...` 模型名使用。
-- 不要假设 Telegram 用的是内置 `telegram` channel；当前实际在跑的是 `telegram_planbridge`。
-- 不要把 Weixin 实现误认为上游 direct channel；当前是本地 bridge 分叉方案。
+- ❌ 把 secrets 真值写进 wiki
+- ❌ 直接编辑 `~/.nanobot/bridge/` 里的运行产物 → 应从 nanobot 源码重建
+- ❌ 把 provider 切回 `auto` 配合 `ollama/...` 模型名
+- ❌ 以为 Telegram 用的是内置 `telegram` channel → 实际是 `telegram_planbridge`
+- ❌ 以为 Weixin 是上游 direct channel → 实际是本地 bridge 分叉

@@ -1,10 +1,10 @@
-## Wiki
+## 📖 Wiki
 
-- [Home](Home.md)
-- [Quick Start](Quick-Start.md)
-- [Service Map](Service-Map.md)
-- [Config and Secrets](Config-and-Secrets.md)
-- [Channels and Integrations](Channels-and-Integrations.md)
-- [Backup and Restore](Backup-and-Restore.md)
-- [Upgrade and Rollback](Upgrade-and-Rollback.md)
-- [Weixin Runbook](Weixin-Runbook.md)
+- [🏠 Home](Home)
+- [🚀 Quick Start](Quick-Start)
+- [🗺️ Service Map](Service-Map)
+- [🔑 Config & Secrets](Config-and-Secrets)
+- [📲 Channels & Integrations](Channels-and-Integrations)
+- [💾 Backup & Restore](Backup-and-Restore)
+- [⬆️ Upgrade & Rollback](Upgrade-and-Rollback)
+- [📱 Weixin Runbook](Weixin-Runbook)

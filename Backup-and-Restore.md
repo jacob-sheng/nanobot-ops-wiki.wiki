@@ -1,74 +1,71 @@
 # Backup and Restore
 
-正式恢复基线在私有仓：
+正式灾备基线：私有仓 **`jacob-sheng/nanobot-workspace-skills`**。  
+本页只讲覆盖面和恢复语义，实际恢复步骤见 [Quick Start](Quick-Start) §1-§3。
 
-- `jacob-sheng/nanobot-workspace-skills`
+---
 
-这页只讲恢复语义，不替代私有仓 README。
+## 快照覆盖面
 
-## snapshot 覆盖什么
+### ✅ 纳入快照
 
-- `skills/` 快照
-- `profiles/hera/home_overlay/`
-- `profiles/hera/root_overlay/`
-- `profiles/hera/mem0/semantic_memories.json`
-- `profiles/hera/secrets/`
-- `manifests/repos.lock.yaml`
-- `~/.nanobot/bilibili-auth/`
-- `~/.nanobot/weixin-auth/`
-- `~/.config/gws/`
-- `~/.config/toot/`
-- `~/.summarize/`
-- 本地运维脚本与 systemd unit
-- workspace cron store：`~/.nanobot/workspace/cron/jobs.json`
-- workspace sessions：`~/.nanobot/workspace/sessions/`
-- workspace 服务状态，例如：
-  - `~/.nanobot/workspace/services/mastodon-daily-share/state.json`
-  - `~/.nanobot/workspace/services/bilibili-daily-share/state.json`
+| 类别 | 内容 |
+|---|---|
+| 技能 | `skills/` 全量 |
+| 用户 overlay | `profiles/hera/home_overlay/`（config.json、workspace、bin、auth state 等） |
+| 系统 overlay | `profiles/hera/root_overlay/`（systemd units、`/etc/default/nanobot`、journald conf） |
+| 语义记忆 | `profiles/hera/mem0/semantic_memories.json` |
+| Secrets | `profiles/hera/secrets/` |
+| 源码锁定 | `manifests/repos.lock.yaml` |
+| 登录态 | `~/.nanobot/weixin-auth/`、`~/.nanobot/bilibili-auth/`、`~/.config/gws/`、`~/.config/toot/` |
+| 会话历史 | `~/.nanobot/workspace/sessions/` |
+| Cron 注册 | `~/.nanobot/workspace/cron/jobs.json` |
+| 去重状态 | `services/mastodon-daily-share/state.json`、`services/bilibili-daily-share/state.json` |
 
-## 不覆盖什么
+### ❌ 不纳入快照
 
-- 系统日志（journald 等）
-- `~/.nanobot/bridge/` 运行产物
-- `~/.nanobot/media/`
-- 临时缓存和可重建 node_modules / pycache
-- `~/.nanobot/bilibili-auth/qr.png`
-- `~/.nanobot/workspace/services/mastodon-daily-share/last_prepare.json`
-- `~/.nanobot/workspace/services/bilibili-daily-share/last_prepare.json`
-- 旧的 `~/.nanobot/cron/` legacy 路径
+| 内容 | 原因 |
+|---|---|
+| `~/.nanobot/bridge/` | 运行产物，从源码重建 |
+| `~/.nanobot/media/` | 入站缓存，不是真相面 |
+| `last_prepare.json` | 短期 callback 缓存 |
+| `bilibili-auth/qr.png` | 临时二维码 |
+| `node_modules` / `__pycache__` | 可重建 |
+| 系统日志（journald） | 不属于应用层 |
+
+---
 
 ## 恢复语义
 
-- restore 是 commit-based，不是 branch-based
-- `/opt/ai-stack` 下的源码仓会按锁定 commit 恢复
-- Weixin bridge 会从恢复后的 `nanobot` 源码本地重建
-- `weixin-auth`、`bilibili-auth`、`gws`、`toot` 这些 auth state 会恢复，但如果上游 token 失效，仍可能要求重新授权
-- Telegram 当前按直连恢复，不默认启用 `xray-client-telegram.service`
-- `xray-client-telegram.service` 和 `/usr/local/etc/xray/client-telegram.json` 仅保留作回滚材料；若未来明确恢复代理路径，再重新安装 `/usr/local/bin/xray` 并启用该服务
-- `MEMORY.md` 不是主长期记忆来源；长期记忆以导出的 Mem0 为主
-- `~/.nanobot/workspace/sessions/` 现在属于正式 snapshot 覆盖面；restore 时会按快照版本覆盖恢复，不与目标机器上已有 JSONL 做 append 合并
-- 当前两条随机社交分享任务会随着 workspace overlay 一起恢复：
-  - `mastodon_daily_share`
-  - `bilibili_daily_share`
-  - cron store 在 `workspace/cron/jobs.json`
-  - Mastodon 去重状态在 `services/mastodon-daily-share/state.json`
-  - Bilibili 去重状态在 `services/bilibili-daily-share/state.json`
-  - helper skills 来自 `skills/mastodon-daily-share/` 和 `skills/bilibili-daily-share/`
-  - Bilibili 专用 `~/.nanobot/venvs/bilibili-cli` 不备份，restore 时按 `skills/bilibili-daily-share/requirements-bilibili-cli.lock.txt` 重建，并固定使用 `httpx` backend
-  - `mastodon_daily_share` / `bilibili_daily_share` 恢复后仍是 Telegram 主送达 + Weixin 镜像，且 `sendProgress=false`
+| 原则 | 说明 |
+|---|---|
+| commit-based | 按 `repos.lock.yaml` 锁定的 commit 恢复，不是按 branch |
+| dirty 也恢复 | 如果源码仓在快照时有未提交改动，恢复脚本会带回那个精确的 snapshot commit |
+| overlay 覆盖 | sessions 按快照版本覆盖，不做 append 合并 |
+| auth 可能过期 | `weixin-auth`、`bilibili-auth`、`gws`、`toot` 会恢复，但 token 过期需重新授权 |
+| bridge 重建 | `~/.nanobot/bridge` 从恢复后的 nanobot 源码本地 rebuild |
+| Telegram 裸连 | 默认不启用 Xray 代理，`xray-client-telegram` 只保留作回滚件 |
+| Mem0 导入 | 从 `semantic_memories.json` 导入，`MEMORY.md` 不是主记忆来源 |
+| venv 重建 | bilibili-cli 按 lockfile 重建（固定 httpx backend），mastodon-cli / gws / summarize 全部重装 |
 
-## 当前恢复入口
+---
 
-干净机器上的主入口是私有仓 README：
+## 快照触发
 
-- `nanobot-workspace-skills/README.md`
+- 自动：`hera-skills-backup.timer` 每 3 天运行 `snapshot_source_machine.sh`
+- 手动：
 
-以及：
+```bash
+cd ~/nanobot-workspace-skills
+./scripts/snapshot_source_machine.sh
+```
 
-- `scripts/bootstrap_restore.sh`
+## 恢复入口
 
-## 运维注意
+```bash
+git clone https://github.com/jacob-sheng/nanobot-workspace-skills.git
+cd nanobot-workspace-skills
+sudo ./scripts/bootstrap_restore.sh --user Hera
+```
 
-- 当前 GitHub snapshot 是唯一正式灾备链
-- 本地 rsync 备份链已退役
-- `daily-digest` 恢复后默认是 `06:30`，Telegram + Weixin 双发
+详细恢复流程见 [Quick Start](Quick-Start) §1-§3。
