@@ -30,7 +30,7 @@
 
 - 系统日志（journald 等）
 - `~/.nanobot/bridge/` 运行产物
-- `~/.nanobot/workspace/media/`
+- `~/.nanobot/media/`
 - 临时缓存和可重建 node_modules / pycache
 - `~/.nanobot/bilibili-auth/qr.png`
 - `~/.nanobot/workspace/services/mastodon-daily-share/last_prepare.json`
@@ -46,6 +46,7 @@
 - Telegram 当前按直连恢复，不默认启用 `xray-client-telegram.service`
 - `xray-client-telegram.service` 和 `/usr/local/etc/xray/client-telegram.json` 仅保留作回滚材料；若未来明确恢复代理路径，再重新安装 `/usr/local/bin/xray` 并启用该服务
 - `MEMORY.md` 不是主长期记忆来源；长期记忆以导出的 Mem0 为主
+- `~/.nanobot/workspace/sessions/` 现在属于正式 snapshot 覆盖面；restore 时会按快照版本覆盖恢复，不与目标机器上已有 JSONL 做 append 合并
 - 当前两条随机社交分享任务会随着 workspace overlay 一起恢复：
   - `mastodon_daily_share`
   - `bilibili_daily_share`

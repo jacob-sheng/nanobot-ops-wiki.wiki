@@ -66,6 +66,7 @@
   - `~/.nanobot/workspace/skills/bilibili-daily-share/`
   - `~/.nanobot/workspace/services/bilibili-daily-share/state.json`
   - `~/.nanobot/bilibili-auth/`
+  - `~/.nanobot/venvs/bilibili-cli/`
   - `~/.nanobot/bin/auth_bilibili.sh`
   - 私有恢复仓 `skills/bilibili-daily-share/requirements-bilibili-cli.lock.txt`
 - 当前启用了一条 `bilibili_daily_share` 后台任务：
@@ -74,7 +75,7 @@
   - 主发 Telegram 私聊，并镜像同文案到 Weixin
   - `sendProgress=false`，只发最终分享，不外发过程播报
   - 登录失效时不分享内容，只发一条 Telegram 登录提醒，24 小时内不重复
-  - helper venv 按 lockfile 重建，并固定要求 `httpx` backend；`auth_bilibili.sh` 会在 venv 缺依赖时自动自修复
+  - helper venv 位于 `~/.nanobot/venvs/bilibili-cli/`，恢复时按 lockfile 重建，并固定要求 `httpx` backend；`auth_bilibili.sh` 会在 venv 缺依赖时自动自修复
 
 ## summarize
 

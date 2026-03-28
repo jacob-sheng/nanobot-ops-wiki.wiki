@@ -61,6 +61,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 /home/Hera/.nanobot/config.json
 /home/Hera/.nanobot/workspace
 /home/Hera/.nanobot/bilibili-auth
+/home/Hera/.nanobot/venvs/bilibili-cli
 /home/Hera/.nanobot/weixin-auth
 /home/Hera/.config/gws
 /home/Hera/.summarize
@@ -71,6 +72,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 
 - Weixin 对话历史在 `~/.nanobot/workspace/sessions/`
 - Weixin 登录态和 bridge 路由状态在 `~/.nanobot/weixin-auth/`
+- Bilibili helper 执行环境在 `~/.nanobot/venvs/bilibili-cli/`
 - 语义记忆导出在备份仓库 `profiles/hera/mem0/semantic_memories.json`
 
 ## 5. 当前接入现状
