@@ -42,6 +42,9 @@
 | bundled-source restore | 默认按 `bundle_path` 里的源码快照恢复，单一控制仓就是主要 restore 真相面 |
 | upstream 协同 | `track_mode=upstream` 的仓库会先 clone upstream，再覆盖 bundled source，恢复后保持 clean repo |
 | dirty 也恢复 | 如果源码仓在快照时有未提交改动，恢复脚本会带回那个精确的 bundled worktree |
+| 全栈冻结快照 | 备份前先停 `daily-digest.timer` / `hera-skills-backup.timer`，再整栈 stop `nanobot-gateway` → `nanobot-weixin-bridge` → `codex-listener` |
+| 健康门恢复 | 备份收尾与恢复上线都按 `codex-listener` → `nanobot-weixin-bridge` → `nanobot-gateway` 拉起，并要求 listener health、Telegram connect、gateway 连上 Weixin、bridge client connected 全部通过 |
+| 失败重试一次 | 首次整栈拉起失败会自动再完整 stop/start 一次；第二次仍失败则脚本非零退出 |
 | overlay 覆盖 | sessions 按快照版本覆盖，不做 append 合并 |
 | auth 可能过期 | `weixin-auth`、`bilibili-auth`、`gws`、`toot` 会恢复，但 token 过期需重新授权 |
 | bridge 重建 | `~/.nanobot/bridge` 从恢复后的 nanobot 源码本地 rebuild |
@@ -60,6 +63,7 @@
 ## 快照触发
 
 - 自动：`hera-skills-backup.timer` 每 3 天运行 `snapshot_source_machine.sh`
+- 自动快照期间会短暂冻结两个 timer 并整栈重启；这是当前设计，不是异常 crash
 - 手动：
 
 ```bash

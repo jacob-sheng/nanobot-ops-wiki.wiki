@@ -39,7 +39,7 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 | 路径改写 | 自动把快照里的用户名/路径替换为当前机器的值 |
 | Mem0 | 导入语义记忆到 Qdrant |
 | Weixin bridge | 从 nanobot 源码本地重建 bridge bundle |
-| 服务启动 | enable + start gateway / weixin-bridge / codex-listener / timers |
+| 服务启动 | enable units，按 `codex-listener` → `weixin-bridge` → `gateway` 起栈并做健康检查，最后再启动 timers |
 
 > **恢复完成后**，跳到 §4 验证系统健康。
 
@@ -86,8 +86,10 @@ journalctl -u daily-digest.service -n 50 --no-pager
 **重点关注**：
 
 - gateway 有没有 `Connected to Weixin bridge` → 说明微信链路通了
+- gateway 有没有 `Telegram bot @... connected` → 说明 Telegram channel 真正起来了
 - weixin-bridge 有没有持续报 `monitor_error` / `send_*_failed` → 说明发送链路有问题
 - daily-digest 最近一次有没有 Telegram + Weixin 发送结果 → 说明推送正常
+- 如果看到 `hera-skills-backup.timer` 触发时短暂 stop/start 三个 daemon，这是新的受控备份流程，不是异常退出
 
 ---
 
@@ -101,6 +103,13 @@ sudo systemctl restart nanobot-gateway.service
 sudo systemctl restart nanobot-weixin-bridge.service
 sudo systemctl restart codex-listener.service
 sudo systemctl restart daily-digest.timer
+```
+
+```bash
+# 用和灾备/恢复同一套顺序与健康门拉起整栈
+sudo /home/Hera/nanobot-workspace-skills/scripts/manage_runtime_stack.sh \
+  restore-start \
+  --home /home/Hera
 ```
 
 ### 7. 手动补发一次天气
