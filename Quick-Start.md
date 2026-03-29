@@ -117,7 +117,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 | 能力 | 状态 | 备注 |
 |---|---|---|
 | Telegram | ✅ | 走 `telegram_planbridge`，裸连 |
-| Weixin | ✅ | 本地 bridge，非上游 direct channel |
+| Weixin | ✅ | 内置 `weixin` channel + 本地 Node bridge |
 | Google Workspace | ✅ | Gmail / Drive / Calendar |
 | Mastodon | ✅ | 读时间线、关注、点赞、收藏 |
 | Bilibili | ✅ | 首页推荐，依赖登录态 |
@@ -158,4 +158,4 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 - ❌ 直接编辑 `~/.nanobot/bridge/` 里的运行产物 → 应从 nanobot 源码重建
 - ❌ 把 provider 切回 `auto` 配合 `ollama/...` 模型名
 - ❌ 以为 Telegram 用的是内置 `telegram` channel → 实际是 `telegram_planbridge`
-- ❌ 以为 Weixin 是上游 direct channel → 实际是本地 bridge 分叉
+- ❌ 以为 Weixin 是上游 direct channel → 实际是内置 `weixin` channel + 本地 Node bridge

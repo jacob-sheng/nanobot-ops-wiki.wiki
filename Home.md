@@ -22,7 +22,7 @@
 ## 当前现网一句话
 
 - **主程序**：nanobot（`/opt/ai-stack/nanobot`）
-- **聊天入口**：Telegram `telegram_planbridge` + Weixin 本地 bridge
+- **聊天入口**：Telegram `telegram_planbridge` + Weixin 内置 `weixin` channel + 本地 Node bridge
 - **默认模型**：`ollama/kimi-k2.5`，走 AxonHub custom provider
 - **定时任务**：每日 06:30 天气摘要（双发）、08:00-20:00 随机社交分享（Mastodon + Bilibili）
 - **灾备基线**：私有仓 `jacob-sheng/nanobot-workspace-skills`
@@ -30,6 +30,6 @@
 ## 维护边界
 
 - 文档只记路径、恢复语义和排障入口，**不记任何 key/token 真值**
-- Weixin 是本地 bridge 分叉架构，不是上游 direct channel
+- Weixin 现网是内置 `weixin` channel 连接本地 Node bridge，不是上游 direct channel
 - `~/.nanobot/bridge` 是运行产物，不作为备份对象
 - 正式恢复基线是私有仓，不是本 wiki

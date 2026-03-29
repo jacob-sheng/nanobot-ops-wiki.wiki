@@ -9,12 +9,13 @@
 ### Telegram
 
 - 走 `telegram_planbridge`，**不是**内置 `telegram` channel
+- `telegram_planbridge` 是本地维护实现，不参与第三方 upstream 跟进
 - 当前已验证裸连可用，不依赖 SOCKS 代理
 - 相关仓库：`/opt/ai-stack/nanobot-telegram-planbridge`、`/opt/ai-stack/codex-listener`
 
 ### Weixin
 
-- 本地 bridge 架构，**不是**上游 direct channel
+- 现网是内置 `weixin` channel + 本地 Node bridge，**不是**上游 direct channel
 - 服务：`nanobot-weixin-bridge.service` + `nanobot-gateway.service`
 - 登录态：`~/.nanobot/weixin-auth/`
 - 图片入站按腾讯官方 `@tencent-weixin/openclaw-weixin` 协议（CDN 下载 + AES 解密）

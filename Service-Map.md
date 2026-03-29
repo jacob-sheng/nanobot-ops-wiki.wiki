@@ -24,10 +24,12 @@
    │                          │   channel 接入)          │
    │                          └──────┬──────────┬───────┘
    │                                 │          │
-   └── Weixin ──► nanobot-weixin     │    workspace cron
-                  -bridge.service    │    (jobs.json)
-                  (本地 bridge,       │    ├─ mastodon_daily_share
-                   非上游 direct)     │    └─ bilibili_daily_share
+   └── Weixin ──► 内置 weixin channel │    workspace cron
+                     └─► nanobot-     │    (jobs.json)
+                         weixin-      │    ├─ mastodon_daily_share
+                         bridge.service│    └─ bilibili_daily_share
+                         (本地 Node    │
+                          bridge)     │
                                      │
                             ┌────────┘
                             ▼
@@ -45,7 +47,7 @@
 | `nanobot-gateway.service` | 主网关：agent loop、provider 调用、semantic memory、channel 接入 | `/opt/ai-stack/nanobot` |
 | `telegram_planbridge` channel | Telegram 聊天入口（自改 channel），内置计划流 + Codex 委托集成 | `/opt/ai-stack/nanobot-telegram-planbridge` |
 | `codex-listener.service` | PlanBridge 后端 + Codex 委托 API，与 telegram_planbridge 联动 | `/opt/ai-stack/codex-listener` |
-| `nanobot-weixin-bridge.service` | 微信桥：扫码登录态复用、bridge websocket、图片入站下载与解密 | `~/.nanobot/bridge` |
+| `nanobot-weixin-bridge.service` | 微信桥：供内置 `weixin` channel 复用的本地 Node bridge，负责扫码登录态、bridge websocket、图片入站下载与解密 | `~/.nanobot/bridge` |
 
 ## 定时任务
 
@@ -83,12 +85,12 @@
 |---|---|
 | `/opt/ai-stack/nanobot` | 主程序源码（fork of HKUDS/nanobot） |
 | `/opt/ai-stack/codex-listener` | 任务桥源码 |
-| `/opt/ai-stack/nanobot-telegram-planbridge` | PlanBridge 实现 |
+| `/opt/ai-stack/nanobot-telegram-planbridge` | Telegram PlanBridge 本地维护实现（restore-only，不追第三方 upstream） |
 | `~/nanobot-workspace-skills` | 私有灾备控制仓 |
 | `~/nanobot-ops-wiki.wiki` | 本 wiki（GitHub Wiki checkout） |
 
 ## 关系速记
 
 - Telegram 聊天走 `telegram_planbridge`，不是内置 `telegram` channel
-- Weixin 走本地 bridge，不是上游 direct channel
+- Weixin 走内置 `weixin` channel + 本地 Node bridge，不是上游 direct channel
 - `nanobot-gateway` 是中心，bridge / listener / digest / cron 都围绕它工作

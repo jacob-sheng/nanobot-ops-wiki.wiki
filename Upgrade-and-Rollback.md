@@ -12,6 +12,8 @@ git fetch upstream  # 假设已设置 upstream remote
 git merge upstream/main
 ```
 
+> 当前机器里，真实 upstream 跟踪对象只有 `nanobot` 和 `codex-listener`。`nanobot-telegram-planbridge` 是本地维护仓库，只做 backup/restore，不做第三方 upstream 跟进。
+
 **合并前确认**本地定制不被覆盖：
 
 - AxonHub custom provider 路径
@@ -53,6 +55,12 @@ git merge upstream/main
 3. **不要**直接编辑 `~/.nanobot/bridge` 运行产物
 
 **回滚锚点**：Git 提交历史 + `weixin-auth` + 私有快照仓。
+
+## Telegram PlanBridge
+
+- `nanobot-telegram-planbridge` 是本地维护实现
+- 升级 nanobot 时只做兼容性验证和重新 editable install
+- 不要把它按“需要追 upstream 的第三方仓库”处理
 
 ## 升级后最小回归 checklist
 
