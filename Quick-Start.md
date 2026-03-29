@@ -31,7 +31,7 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 | 阶段 | 做什么 |
 |---|---|
 | 系统依赖 | 安装 git / python3 / Node 22 / npm / xray 等 |
-| 源码仓库 | 按 `manifests/repos.lock.yaml` 锁定的 commit clone 三个仓库到 `/opt/ai-stack/` |
+| 源码仓库 | 优先按 `bundle_path` 从灾备控制仓恢复源码；`track_mode=upstream` 的仓库会先 clone upstream 再覆盖本地快照 |
 | Python 环境 | 为 nanobot、codex-listener 创建 venv 并 editable install |
 | Helper CLI | 安装 toot（Mastodon）、gws（Google Workspace）、summarize、bilibili-cli venv |
 | Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin-auth、bilibili-auth 等 |

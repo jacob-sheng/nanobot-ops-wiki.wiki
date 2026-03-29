@@ -16,7 +16,7 @@
 | 系统 overlay | `profiles/hera/root_overlay/`（systemd units、`/etc/default/nanobot`、journald conf） |
 | 语义记忆 | `profiles/hera/mem0/semantic_memories.json` |
 | Secrets | `profiles/hera/secrets/` |
-| 源码锁定 | `manifests/repos.lock.yaml`（区分 `upstream` 与 `local_only` repo） |
+| 源码锁定 | `manifests/repos.lock.yaml`（区分 `upstream` 与 `bundled` repo，并记录 `bundle_path`） |
 | 登录态 | `~/.nanobot/weixin-auth/`、`~/.nanobot/bilibili-auth/`、`~/.config/gws/`、`~/.config/toot/` |
 | 会话历史 | `~/.nanobot/workspace/sessions/` |
 | Cron 注册 | `~/.nanobot/workspace/cron/jobs.json` |
@@ -39,20 +39,21 @@
 
 | 原则 | 说明 |
 |---|---|
-| commit-based | 按 `repos.lock.yaml` 锁定的 commit 恢复，不是按 branch |
-| upstream 仅审计 | `upstream_url` / `upstream_branch` 只用于审计和升级判断，不参与 restore |
-| dirty 也恢复 | 如果源码仓在快照时有未提交改动，恢复脚本会带回那个精确的 snapshot commit |
+| bundled-source restore | 默认按 `bundle_path` 里的源码快照恢复，单一控制仓就是主要 restore 真相面 |
+| upstream 协同 | `track_mode=upstream` 的仓库会先 clone upstream，再覆盖 bundled source，恢复后保持 clean repo |
+| dirty 也恢复 | 如果源码仓在快照时有未提交改动，恢复脚本会带回那个精确的 bundled worktree |
 | overlay 覆盖 | sessions 按快照版本覆盖，不做 append 合并 |
 | auth 可能过期 | `weixin-auth`、`bilibili-auth`、`gws`、`toot` 会恢复，但 token 过期需重新授权 |
 | bridge 重建 | `~/.nanobot/bridge` 从恢复后的 nanobot 源码本地 rebuild |
 | Telegram 裸连 | 默认不启用 Xray 代理，`xray-client-telegram` 只保留作回滚件 |
 | Mem0 导入 | 从 `semantic_memories.json` 导入，`MEMORY.md` 不是主记忆来源 |
 | venv 重建 | bilibili-cli 按 lockfile 重建（固定 httpx backend），mastodon-cli / gws / summarize 全部重装 |
+| `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流，不再是主 restore 依赖 |
 
 当前 repo 分类：
 
 - `nanobot`、`codex-listener`：`track_mode=upstream`
-- `nanobot-telegram-planbridge`：`track_mode=local_only`
+- `nanobot-telegram-planbridge`：`track_mode=bundled`
 
 ---
 

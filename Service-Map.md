@@ -85,7 +85,7 @@
 |---|---|
 | `/opt/ai-stack/nanobot` | 主程序源码（fork of HKUDS/nanobot） |
 | `/opt/ai-stack/codex-listener` | 任务桥源码 |
-| `/opt/ai-stack/nanobot-telegram-planbridge` | Telegram PlanBridge 本地维护实现（restore-only，不追第三方 upstream） |
+| `/opt/ai-stack/nanobot-telegram-planbridge` | Telegram PlanBridge 本地维护实现（源码随单一灾备控制仓 bundled backup，不追第三方 upstream） |
 | `~/nanobot-workspace-skills` | 私有灾备控制仓 |
 | `~/nanobot-ops-wiki.wiki` | 本 wiki（GitHub Wiki checkout） |
 
