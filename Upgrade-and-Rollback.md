@@ -8,16 +8,16 @@
 
 ```bash
 cd /opt/ai-stack/nanobot
-git fetch upstream  # 假设已设置 upstream remote
-git merge upstream/main
+git fetch origin
+git merge origin/main
 ```
 
-> 当前机器里，真实 upstream 跟踪对象只有 `nanobot` 和 `codex-listener`。`nanobot-telegram-planbridge` 仍是本地维护实现，但源码快照已经随单一灾备控制仓一起备份，不再要求额外个人 mirror 才能 restore。
+> 当前机器里，`nanobot` 和 `codex-listener` 的默认跟踪源都应收敛到官方 `origin`；`fork` / `github-backup` 只保留作审计 remote。`nanobot-telegram-planbridge` 仍是本地维护实现，继续使用你自己的正式仓库。
 
 **合并前确认**本地定制不被覆盖：
 
 - AxonHub custom provider 路径
-- Weixin 本地 bridge
+- Weixin direct-channel 兼容层（`mirrorWeixinAllowFrom`、legacy state migration）
 - semantic memory / Mem0
 - daily digest 双发
 
@@ -35,7 +35,7 @@ git merge upstream/main
 | 回滚锚点 | Debian 自带 `/usr/bin/node` |
 | 回滚脚本 | `~/.nanobot/bin/rollback_node22.sh` |
 
-> 任何涉及 bridge 或 summarize 的 Node 变更，要先确认 bridge 可 build、`summarize` 可正常运行。
+> 任何涉及 Node 22 或 `summarize` 的变更，都要先确认 `summarize` 可正常运行。
 
 ## Provider 切换
 
@@ -48,13 +48,16 @@ git merge upstream/main
 
 > ⚠️ 不要把 provider 切回 `auto` 再配 `ollama/...` 模型名使用。
 
-## Weixin bridge 升级
+## Weixin direct channel 升级
 
-1. 改源码：`/opt/ai-stack/nanobot/bridge/src/...`
-2. 本地重建 bridge
-3. **不要**直接编辑 `~/.nanobot/bridge` 运行产物
+1. 改源码：`/opt/ai-stack/nanobot/nanobot/channels/weixin.py`
+2. 重查本地兼容层：
+   - `nanobot/utils/weixin_broadcast.py`
+   - `nanobot/utils/weixin_state_migration.py`
+   - `scripts/migrate_weixin_state.py`
+3. **不要**把 `~/.nanobot/weixin-auth/` 当成正式运行状态；正式真相面是 `~/.nanobot/weixin/account.json`
 
-**回滚锚点**：Git 提交历史 + `weixin-auth` + 私有快照仓。
+**回滚锚点**：Git 提交历史 + `~/.nanobot/weixin/account.json` + legacy `weixin-auth` + 私有快照仓。
 
 ## Telegram PlanBridge
 
@@ -65,8 +68,8 @@ git merge upstream/main
 ## 升级后最小回归 checklist
 
 - [ ] `nanobot-gateway.service` → `active`
-- [ ] `nanobot-weixin-bridge.service` → `active`
-- [ ] gateway 日志有 `Connected to Weixin bridge`
+- [ ] gateway 日志有 `WeChat channel starting with long-poll...`
+- [ ] gateway 日志里没有 `WeChat login failed`
 - [ ] Telegram 文本正常收发
 - [ ] Weixin 文本正常收发
 - [ ] Weixin 图片入站不回归

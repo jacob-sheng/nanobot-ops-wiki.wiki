@@ -24,13 +24,10 @@
    │                          │   channel 接入)          │
    │                          └──────┬──────────┬───────┘
    │                                 │          │
-   └── Weixin ──► 内置 weixin channel │    workspace cron
-                     └─► nanobot-     │    (jobs.json)
-                         weixin-      │    ├─ mastodon_daily_share
-                         bridge.service│    └─ bilibili_daily_share
-                         (本地 Node    │
-                          bridge)     │
-                                     │
+   └── Weixin ──► 内置 weixin direct  │    workspace cron
+                   channel (long-poll)│    (jobs.json)
+                                     │    ├─ mastodon_daily_share
+                                     │    └─ bilibili_daily_share
                             ┌────────┘
                             ▼
               daily-digest.timer ──► 06:30 天气双发
@@ -47,7 +44,7 @@
 | `nanobot-gateway.service` | 主网关：agent loop、provider 调用、semantic memory、channel 接入；同时承载 `telegram_planbridge` 与内置 `weixin` channel | `/opt/ai-stack/nanobot` |
 | `telegram_planbridge` channel | Telegram 聊天入口（自改 channel），运行在 `nanobot-gateway.service` 进程内，内置计划流 + Codex 委托集成 | `/opt/ai-stack/nanobot-telegram-planbridge` |
 | `codex-listener.service` | PlanBridge 后端 + Codex 委托 API，与 telegram_planbridge 联动 | `/opt/ai-stack/codex-listener` |
-| `nanobot-weixin-bridge.service` | 微信桥：供内置 `weixin` channel 复用的本地 Node bridge，负责扫码登录态、bridge websocket、图片入站下载与解密 | `~/.nanobot/bridge` |
+| 内置 `weixin` direct channel | 运行在 `nanobot-gateway.service` 进程内，负责 QR 登录、HTTP long-poll、图片入站下载/解密、媒体发送 | `~/.nanobot/weixin/account.json` |
 
 ## 定时任务
 
@@ -92,6 +89,6 @@
 ## 关系速记
 
 - Telegram 聊天走 `telegram_planbridge`，不是内置 `telegram` channel
-- Weixin 走内置 `weixin` channel + 本地 Node bridge，不是上游 direct channel
-- `nanobot-gateway` 是中心，bridge / listener / digest / cron 都围绕它工作
+- Weixin 走内置 `weixin` direct channel，由 `nanobot-gateway` 自身承载
+- `nanobot-gateway` 是中心，listener / digest / cron 都围绕它工作
 - `hera-skills-backup.timer` 不是只导出 Mem0；它会短暂停掉生产栈并在收尾做整栈健康恢复

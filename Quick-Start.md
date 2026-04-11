@@ -34,18 +34,18 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 | 源码仓库 | 优先按 `bundle_path` 从灾备控制仓恢复源码；`track_mode=upstream` 的仓库会先 clone upstream 再覆盖本地快照 |
 | Python 环境 | 为 nanobot、codex-listener 创建 venv 并 editable install |
 | Helper CLI | 安装 toot（Mastodon）、gws（Google Workspace）、summarize、bilibili-cli venv |
-| Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin-auth、bilibili-auth 等 |
+| Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin、bilibili-auth 等 |
 | Root overlay | 恢复 systemd units、`/etc/default/nanobot`、journald 日志策略 |
 | 路径改写 | 自动把快照里的用户名/路径替换为当前机器的值 |
 | Mem0 | 导入语义记忆到 Qdrant |
-| Weixin bridge | 从 nanobot 源码本地重建 bridge bundle |
-| 服务启动 | enable units，按 `codex-listener` → `weixin-bridge` → `gateway` 起栈并做健康检查，最后再启动 timers |
+| Weixin 迁移兼容 | 如果快照里只有 legacy `weixin-auth`，自动迁移成 `~/.nanobot/weixin/account.json` |
+| 服务启动 | enable units，按 `codex-listener` → `gateway` 起栈并做健康检查，最后再启动 timers |
 
 > **恢复完成后**，跳到 §4 验证系统健康。
 
 ### 3a. 恢复后可能需要手动处理的
 
-- **Weixin**：如果登录态过期，需要重新扫码。看 [Weixin Runbook](Weixin-Runbook)
+- **Weixin**：如果 `~/.nanobot/weixin/account.json` 缺失或 token 过期，需要重新扫码。看 [Weixin Runbook](Weixin-Runbook)
 - **Bilibili**：如果 cookie 过期，下次自动分享任务会通过 Telegram 提醒你重新登录
 - **GWS / Mastodon**：如果上游 token 过期，按各自 CLI 提示重新授权
 - **Telegram**：当前默认裸连，不需要代理。如果网络不通，参见 [Upgrade and Rollback](Upgrade-and-Rollback) 里的 Xray 回滚材料
@@ -59,7 +59,6 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 ```bash
 systemctl is-active \
   nanobot-gateway.service \
-  nanobot-weixin-bridge.service \
   codex-listener.service \
   daily-digest.timer \
   hera-skills-backup.timer
@@ -73,9 +72,6 @@ systemctl is-active \
 # 主网关（最重要）
 journalctl -u nanobot-gateway.service -n 100 --no-pager
 
-# 微信桥
-journalctl -u nanobot-weixin-bridge.service -n 100 --no-pager
-
 # Codex 委托
 journalctl -u codex-listener.service -n 100 --no-pager
 
@@ -85,11 +81,11 @@ journalctl -u daily-digest.service -n 50 --no-pager
 
 **重点关注**：
 
-- gateway 有没有 `Connected to Weixin bridge` → 说明微信链路通了
+- gateway 有没有 `WeChat channel starting with long-poll...` → 说明微信 direct channel 已启动
+- gateway 有没有 `WeChat login failed` → 说明微信登录态缺失或失效，需要处理
 - gateway 有没有 `Telegram bot @... connected` → 说明 Telegram channel 真正起来了
-- weixin-bridge 有没有持续报 `monitor_error` / `send_*_failed` → 说明发送链路有问题
 - daily-digest 最近一次有没有 Telegram + Weixin 发送结果 → 说明推送正常
-- 如果看到 `hera-skills-backup.timer` 触发时短暂 stop/start 三个 daemon，这是新的受控备份流程，不是异常退出
+- 如果看到 `hera-skills-backup.timer` 触发时短暂 stop/start 两个 daemon，这是新的受控备份流程，不是异常退出
 
 ---
 
@@ -100,7 +96,6 @@ journalctl -u daily-digest.service -n 50 --no-pager
 ```bash
 # 单独重启某个服务
 sudo systemctl restart nanobot-gateway.service
-sudo systemctl restart nanobot-weixin-bridge.service
 sudo systemctl restart codex-listener.service
 sudo systemctl restart daily-digest.timer
 ```
@@ -126,7 +121,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 | 能力 | 状态 | 备注 |
 |---|---|---|
 | Telegram | ✅ | 走 `telegram_planbridge`，裸连 |
-| Weixin | ✅ | 内置 `weixin` channel + 本地 Node bridge |
+| Weixin | ✅ | 内置 `weixin` direct channel（gateway 单进程承载） |
 | Google Workspace | ✅ | Gmail / Drive / Calendar |
 | Mastodon | ✅ | 读时间线、关注、点赞、收藏 |
 | Bilibili | ✅ | 首页推荐，依赖登录态 |
@@ -150,7 +145,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 ~/.nanobot/workspace/              ← prompts / skills / sessions
 ~/.nanobot/workspace/skills/Exa-Search/  ← 现网 live Exa skill
 ~/.nanobot/workspace/cron/jobs.json   ← 社交分享等 cron 注册
-~/.nanobot/weixin-auth/            ← 微信登录态
+~/.nanobot/weixin/account.json     ← 微信 direct 登录态
 ~/.nanobot/bilibili-auth/          ← Bilibili 登录态
 ~/.config/gws/                     ← GWS 认证
 ~/.config/toot/                    ← Mastodon 认证
@@ -164,7 +159,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 ## 不要做什么
 
 - ❌ 把 secrets 真值写进 wiki
-- ❌ 直接编辑 `~/.nanobot/bridge/` 里的运行产物 → 应从 nanobot 源码重建
+- ❌ 把 `~/.nanobot/weixin-auth/` 当成正式运行真相面 → 它只是 legacy 迁移来源
 - ❌ 把 provider 切回 `auto` 配合 `ollama/...` 模型名
 - ❌ 以为 Telegram 用的是内置 `telegram` channel → 实际是 `telegram_planbridge`
-- ❌ 以为 Weixin 是上游 direct channel → 实际是内置 `weixin` channel + 本地 Node bridge
+- ❌ 以为 Weixin 还依赖独立 bridge service → 现网已收敛到 gateway 内置 direct channel

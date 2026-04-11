@@ -16,7 +16,8 @@
 
 | 路径 | 内容 | 恢复后注意 |
 |---|---|---|
-| `~/.nanobot/weixin-auth/` | 微信登录态、sync 游标、bridge 路由状态、`contextTokens` | token 过期需重新扫码 |
+| `~/.nanobot/weixin/account.json` | 微信 direct 登录态、`get_updates_buf`、`context_tokens`、`typing_tickets` | token 过期需重新扫码 |
+| `~/.nanobot/weixin-auth/` | legacy bridge 时代登录态，仅作迁移来源/短期回滚材料 | 正式恢复后不再作为主状态目录 |
 | `~/.nanobot/bilibili-auth/` | Bilibili cookie | 过期后自动任务会发 Telegram 提醒 |
 | `~/.config/gws/` | Google Workspace CLI 认证 | token 过期需按 CLI 提示重新授权 |
 | `~/.config/toot/` | Mastodon CLI 认证 | token 过期需重新授权 |
@@ -37,13 +38,13 @@
 | `~/.nanobot/workspace/` | prompts、skills、sessions、daily digest 服务脚本 |
 | `~/.nanobot/workspace/skills/Exa-Search/` | 现网 live Exa skill |
 | `~/.nanobot/workspace/sessions/` | 各聊天会话历史 JSONL |
+| `~/.nanobot/weixin/` | Weixin direct channel 状态目录 |
 | `~/.nanobot/media/` | 入站媒体缓存 |
-| `~/.nanobot/bridge/` | Weixin bridge 运行目录（**非备份对象，从源码重建**） |
 | `~/nanobot-workspace-skills/skills/Exa-Search/` | restore 时会回铺到 workspace 的 Exa skill 来源 |
 | `profiles/hera/mem0/semantic_memories.json` | 私有备份仓里的 Mem0 导出 |
 
 ## 权限原则
 
-- `weixin-auth`、`bilibili-auth`、`gws`、`toot`、`summarize` 目录保持最小权限（700/600）
+- `weixin`、`weixin-auth`、`bilibili-auth`、`gws`、`toot`、`summarize` 目录保持最小权限（700/600）
 - `/etc/default/nanobot` 的 secret 由 restore 脚本自动 `chmod 600`
 - 正式恢复基线在私有仓 `jacob-sheng/nanobot-workspace-skills`

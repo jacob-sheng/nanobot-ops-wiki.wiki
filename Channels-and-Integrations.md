@@ -15,9 +15,10 @@
 
 ### Weixin
 
-- 现网是内置 `weixin` channel + 本地 Node bridge，**不是**上游 direct channel
-- 服务：`nanobot-weixin-bridge.service` + `nanobot-gateway.service`
-- 登录态：`~/.nanobot/weixin-auth/`
+- 现网已收敛到内置 `weixin` direct channel，由 `nanobot-gateway.service` 单进程承载
+- 服务：`nanobot-gateway.service`
+- 登录态：`~/.nanobot/weixin/account.json`
+- legacy 迁移来源：`~/.nanobot/weixin-auth/`
 - 图片入站按腾讯官方 `@tencent-weixin/openclaw-weixin` 协议（CDN 下载 + AES 解密）
 - 详细排查 → [Weixin Runbook](Weixin-Runbook)
 
