@@ -63,13 +63,16 @@
 当前 repo 分类：
 
 - `nanobot`、`codex-listener`：`track_mode=upstream`
-- `nanobot-telegram-planbridge`：`track_mode=bundled`
+
+历史说明：
+
+- 2026-04-12 之前的旧快照可能仍包含 `nanobot-telegram-planbridge`
+- 当前默认快照和默认 restore 已不再包含 `nanobot-telegram-planbridge`
 
 默认来源约定：
 
 - `nanobot` → `HKUDS/nanobot`
 - `codex-listener` → `TalexCK/Codex-Listener`
-- `nanobot-telegram-planbridge` → `jacob-sheng/nanobot-telegram-planbridge`
 
 ---
 

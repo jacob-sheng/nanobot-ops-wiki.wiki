@@ -12,7 +12,7 @@ git fetch origin
 git merge origin/main
 ```
 
-> 当前机器里，`nanobot` 和 `codex-listener` 的默认跟踪源都应收敛到官方 `origin`；`fork` / `github-backup` 只保留作审计 remote。`nanobot-telegram-planbridge` 仍是本地维护实现，继续使用你自己的正式仓库。
+> 当前机器里，`nanobot` 和 `codex-listener` 的默认跟踪源都应收敛到官方 `origin`；`fork` / `github-backup` 只保留作审计 remote。默认恢复链路已经不再包含 `nanobot-telegram-planbridge`。
 
 **合并前确认**本地定制不被覆盖：
 
@@ -59,11 +59,10 @@ git merge origin/main
 
 **回滚锚点**：Git 提交历史 + `~/.nanobot/weixin/account.json` + legacy `weixin-auth` + 私有快照仓。
 
-## Telegram PlanBridge
+## Telegram PlanBridge（历史）
 
-- `nanobot-telegram-planbridge` 是本地维护实现
-- 升级 nanobot 时只做兼容性验证和重新 editable install
-- 不要把它按“需要追 upstream 的第三方仓库”处理；恢复时以灾备控制仓里的 bundled source 为准
+- `telegram_planbridge` 已不在当前机器和默认 restore 链路中
+- 如果要研究旧实现，只能从 2026-04-12 之前的旧快照或历史提交里找回
 
 ## 升级后最小回归 checklist
 

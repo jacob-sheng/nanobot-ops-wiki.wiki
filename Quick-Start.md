@@ -120,7 +120,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 
 | 能力 | 状态 | 备注 |
 |---|---|---|
-| Telegram | ✅ | 走 `telegram_planbridge`，裸连 |
+| Telegram | ✅ | 走内置 `telegram` channel，裸连 |
 | Weixin | ✅ | 内置 `weixin` direct channel（gateway 单进程承载） |
 | Google Workspace | ✅ | Gmail / Drive / Calendar |
 | Mastodon | ✅ | 读时间线、关注、点赞、收藏 |
@@ -140,7 +140,6 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 ```text
 /opt/ai-stack/nanobot              ← 主程序源码
 /opt/ai-stack/codex-listener       ← 任务桥源码
-/opt/ai-stack/nanobot-telegram-planbridge  ← PlanBridge 实现
 ~/.nanobot/config.json             ← 主聊天配置
 ~/.nanobot/workspace/              ← prompts / skills / sessions
 ~/.nanobot/workspace/skills/Exa-Search/  ← 现网 live Exa skill
@@ -161,5 +160,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 - ❌ 把 secrets 真值写进 wiki
 - ❌ 把 `~/.nanobot/weixin-auth/` 当成正式运行真相面 → 它只是 legacy 迁移来源
 - ❌ 把 provider 切回 `auto` 配合 `ollama/...` 模型名
-- ❌ 以为 Telegram 用的是内置 `telegram` channel → 实际是 `telegram_planbridge`
+- ❌ 以为 Telegram 还走 `telegram_planbridge` → 现网已经切回内置 `telegram` channel
 - ❌ 以为 Weixin 还依赖独立 bridge service → 现网已收敛到 gateway 内置 direct channel
+
+> 历史说明：2026-04-12 之前的旧快照可能仍包含 `nanobot-telegram-planbridge`，但它已经不属于默认恢复链路。

@@ -6,18 +6,12 @@
 
 ## 架构总览
 
-```
+``` 
   用户
    │
-   ├── Telegram ──► telegram_planbridge ─┐ （自改 channel，非内置 telegram）
-   │                  ▲                  │
-   │                  │ plan_bridge API   │
-   │                  ▼                  │
-   │              codex-listener ◄───────┤
-   │              .service               │
-   │              (Codex 委托 +          │
-   │               PlanBridge 后端)      │
-   │                                     ▼
+   ├── Telegram ──► 内置 telegram  ───┐
+   │                  channel          │
+   │                                   ▼
    │                          ┌─────────────────────────┐
    │                          │  nanobot-gateway.service │
    │                          │  (agent loop / memory /  │
@@ -34,16 +28,15 @@
               hera-skills-backup.timer ──► 每 3 天全栈冻结快照 + 验活拉起
 ```
 
-> ⚠️ Telegram 聊天**不走**内置 `telegram` channel，走的是自改的 **`telegram_planbridge`**，
-> 其计划流后端由 `codex-listener.service` 提供。
+> Telegram 现网已切回内置 `telegram` channel；`codex-listener.service` 仍保留，但不再作为 Telegram 主聊天链路依赖。
 
 ## 主链路服务
 
 | 服务 | 职责 | 工作目录 |
 |---|---|---|
-| `nanobot-gateway.service` | 主网关：agent loop、provider 调用、semantic memory、channel 接入；同时承载 `telegram_planbridge` 与内置 `weixin` channel | `/opt/ai-stack/nanobot` |
-| `telegram_planbridge` channel | Telegram 聊天入口（自改 channel），运行在 `nanobot-gateway.service` 进程内，内置计划流 + Codex 委托集成 | `/opt/ai-stack/nanobot-telegram-planbridge` |
-| `codex-listener.service` | PlanBridge 后端 + Codex 委托 API，与 telegram_planbridge 联动 | `/opt/ai-stack/codex-listener` |
+| `nanobot-gateway.service` | 主网关：agent loop、provider 调用、semantic memory、channel 接入；同时承载内置 `telegram` 与内置 `weixin` channel | `/opt/ai-stack/nanobot` |
+| 内置 `telegram` channel | Telegram 主聊天入口，运行在 `nanobot-gateway.service` 进程内；负责命令、媒体、topic/thread 与可靠投递 | `/opt/ai-stack/nanobot` |
+| `codex-listener.service` | Codex 委托 API；保留作任务桥后端，但不再承载 Telegram 主聊天流量 | `/opt/ai-stack/codex-listener` |
 | 内置 `weixin` direct channel | 运行在 `nanobot-gateway.service` 进程内，负责 QR 登录、HTTP long-poll、图片入站下载/解密、媒体发送 | `~/.nanobot/weixin/account.json` |
 
 ## 定时任务
@@ -82,13 +75,12 @@
 |---|---|
 | `/opt/ai-stack/nanobot` | 主程序源码（fork of HKUDS/nanobot） |
 | `/opt/ai-stack/codex-listener` | 任务桥源码 |
-| `/opt/ai-stack/nanobot-telegram-planbridge` | Telegram PlanBridge 本地维护实现（源码随单一灾备控制仓 bundled backup，不追第三方 upstream） |
 | `~/nanobot-workspace-skills` | 私有灾备控制仓 |
 | `~/nanobot-ops-wiki.wiki` | 本 wiki（GitHub Wiki checkout） |
 
 ## 关系速记
 
-- Telegram 聊天走 `telegram_planbridge`，不是内置 `telegram` channel
+- Telegram 聊天走内置 `telegram` channel
 - Weixin 走内置 `weixin` direct channel，由 `nanobot-gateway` 自身承载
 - `nanobot-gateway` 是中心，listener / digest / cron 都围绕它工作
 - `hera-skills-backup.timer` 不是只导出 Mem0；它会短暂停掉生产栈并在收尾做整栈健康恢复

@@ -8,10 +8,11 @@
 
 ### Telegram
 
-- 走 `telegram_planbridge`，**不是**内置 `telegram` channel
-- `telegram_planbridge` 是本地维护实现，不参与第三方 upstream 跟进
+- 现网走内置 `telegram` channel
 - 当前已验证裸连可用，不依赖 SOCKS 代理
-- 相关仓库：`/opt/ai-stack/nanobot-telegram-planbridge`、`/opt/ai-stack/codex-listener`
+- 可靠投递由内置 `telegram` channel 自带的 send retry/outbox 承担
+- Telegram 默认入口是内置 `telegram` channel；`codex-listener` 仍保留，但不再依赖 `telegram_planbridge`
+- 旧快照可能仍带有 `telegram_planbridge` 材料，但默认 restore 已不再恢复它
 
 ### Weixin
 
