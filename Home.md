@@ -24,6 +24,7 @@
 - **主程序**：nanobot（`/opt/ai-stack/nanobot`）
 - **聊天入口**：Telegram 内置 `telegram` channel + Weixin 内置 `weixin` direct channel
 - **默认模型**：`ollama/kimi-k2.5`，走 AxonHub custom provider
+- **记忆策略**：Mem0-first；普通聊天走 session scratchpad + promotion candidates；Dream 每 2 小时以 `semantic_only` 模式整理 mem0
 - **定时任务**：每日 06:30 天气摘要（双发）、08:00-20:00 随机社交分享（Mastodon + Bilibili）
 - **灾备基线**：私有仓 `jacob-sheng/nanobot-workspace-skills`
 

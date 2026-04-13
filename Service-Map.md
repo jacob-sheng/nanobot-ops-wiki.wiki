@@ -48,6 +48,21 @@
 | `daily-digest.timer` | 每天 06:30 | 天气摘要 → Telegram + Weixin 双发 |
 | `hera-skills-backup.timer` | 每 3 天 | 冻结两个 timer，整栈 stop 后做全量快照，再按健康门拉起 |
 
+### gateway 内部记忆运行时
+
+| 层 | 当前位置 | 当前行为 |
+|---|---|---|
+| live session | `~/.nanobot/workspace/sessions/` | 保存当前会话正文和 tool 过程 |
+| short-term sidecar | `~/.nanobot/workspace/memory/sessions/<session_key>/` | 保存 `SCRATCHPAD.md` 与 `promotion_candidates.jsonl` |
+| archive substrate | `~/.nanobot/workspace/memory/history.jsonl` | 记录会话归档和 `session_close` 结构化条目 |
+| long-term facts | `~/.nanobot/state/mem0/qdrant/` | Mem0 主长期记忆库 |
+
+当前策略：
+
+- 普通聊天不会直接自动写 Mem0；先刷新 short-term scratchpad 和 promotion candidates
+- `/new` 先 archive 到 `history.jsonl`，再 promotion 到 Mem0，再写 `session_close`
+- Dream 每 2 小时在 gateway 内部调度一次，当前是 `semantic_only`，只整理 Mem0，不写 Markdown memory 文件
+
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 
 | 任务 | 时间窗 | 行为 |
@@ -82,5 +97,5 @@
 
 - Telegram 聊天走内置 `telegram` channel
 - Weixin 走内置 `weixin` direct channel，由 `nanobot-gateway` 自身承载
-- `nanobot-gateway` 是中心，listener / digest / cron 都围绕它工作
+- `nanobot-gateway` 是中心，listener / digest / cron / Dream 都围绕它工作
 - `hera-skills-backup.timer` 不是只导出 Mem0；它会短暂停掉生产栈并在收尾做整栈健康恢复

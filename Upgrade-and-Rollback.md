@@ -19,11 +19,16 @@ git merge origin/main
 - AxonHub custom provider 路径
 - Weixin direct-channel 兼容层（`mirrorWeixinAllowFrom`、legacy state migration）
 - semantic memory / Mem0
+- session scratchpad + promotion candidates
+- `Dream semantic_only`
+- `/new` 的“raw fallback 仍算 archive success”语义
 - daily digest 双发
 
 **合并后重查**：
 
 - `LOCAL_PATCHES.md`
+- `docs/MEMORY.md`
+- `README.md`
 - `docs/weixin-bridge-maintenance.md`
 - workspace prompt / skills 路由是否仍匹配
 
@@ -72,4 +77,6 @@ git merge origin/main
 - [ ] Telegram 文本正常收发
 - [ ] Weixin 文本正常收发
 - [ ] Weixin 图片入站不回归
+- [ ] `/new` 在 raw archive fallback 成功时不会误报失败
+- [ ] Dream 仍保持 `semantic_only`，不回退到 Markdown memory 编辑
 - [ ] `daily-digest` 仍在 06:30，Telegram + Weixin 双发

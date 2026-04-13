@@ -80,4 +80,9 @@
 - `memory_add` / `memory_search` 工具可用
 - 明确要求「记住 / 存长期记忆」→ 用 `memory_add`
 - 明确在问「你记得吗 / 以前提过什么」→ 用 `memory_search`
+- 当前是 Mem0-first：
+  - 普通聊天先刷新 session scratchpad 和 promotion candidates
+  - 不会把每轮聊天直接自动写进 Mem0
+  - `/new` 先 archive 到 `history.jsonl`，再 promotion 到 Mem0，并写 `session_close`
+- Dream 每 2 小时运行一次，当前是 `semantic_only`，只整理 Mem0，不写 `SOUL.md` / `USER.md` / `MEMORY.md`
 - 天气、新闻、一次性流水**不进**长期记忆
