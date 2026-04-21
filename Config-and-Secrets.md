@@ -19,7 +19,7 @@
 | `~/.nanobot/weixin/account.json` | 微信 direct 登录态、`get_updates_buf`、`context_tokens`、`typing_tickets` | token 过期需重新扫码 |
 | `~/.nanobot/weixin-auth/` | legacy bridge 时代登录态，仅作迁移来源/短期回滚材料 | 正式恢复后不再作为主状态目录 |
 | `~/.nanobot/bilibili-auth/` | Bilibili cookie | 过期后自动任务会发 Telegram 提醒 |
-| `~/.config/gws/` | Google Workspace CLI 认证 | token 过期需按 CLI 提示重新授权 |
+| `~/.config/gws/` | Google Workspace CLI 认证（当前 skill 默认隐藏，但认证仍保留） | token 过期需按 CLI 提示重新授权 |
 | `~/.config/toot/` | Mastodon CLI 认证 | token 过期需重新授权 |
 
 ## Secret 文件
@@ -28,7 +28,8 @@
 |---|---|
 | `~/axonhub.key` | AxonHub API key（保留作运维材料；当前 live provider key 真相面仍在 `~/.nanobot/config.json`） |
 | `~/NIM.key` | NVIDIA NIM embeddings key |
-| `/etc/default/nanobot` | systemd 运行时环境变量：当前主要是 `EXA_API_KEY` + `EXA_BASE_URL`（Exa 中转池组合） |
+| `~/tavily.key` | Tavily grounding key 文件；一行一个 key，允许 `#` 注释 |
+| `/etc/default/nanobot` | systemd 运行时环境变量；当前不应再把 Exa 视为主检索真相面 |
 | `/usr/local/etc/xray/client-telegram.json` | Xray 回滚配置（非主链路） |
 
 ## 运行时与数据路径
@@ -38,18 +39,22 @@
 | `~/.nanobot/workspace/` | prompts、skills、sessions、daily digest 服务脚本 |
 | `~/.nanobot/workspace/memory/history.jsonl` | durable archive substrate |
 | `~/.nanobot/workspace/memory/sessions/` | session scratchpad + promotion candidates |
-| `~/.nanobot/workspace/skills/Exa-Search/` | 现网 live Exa skill |
+| `~/.nanobot/workspace/.state/session-close/` | `/new` 后台 close-job 运行态 |
+| `~/.nanobot/workspace/skills/tavily-search-with-multi-key/` | 当前首选 grounding skill |
+| `~/.nanobot/workspace/skills/Exa-Search/` | 保留在磁盘上的 disabled skill |
 | `~/.nanobot/workspace/sessions/` | 各聊天会话历史 JSONL |
 | `~/.nanobot/state/mem0/qdrant/` | Mem0 本地运行态存储 |
 | `~/.nanobot/weixin/` | Weixin direct channel 状态目录 |
 | `~/.nanobot/media/` | 入站媒体缓存 |
-| `~/nanobot-workspace-skills/skills/Exa-Search/` | restore 时会回铺到 workspace 的 Exa skill 来源 |
+| `~/nanobot-workspace-skills/skills/tavily-search-with-multi-key/` | restore 时会回铺到 workspace 的 Tavily skill 来源 |
+| `~/nanobot-workspace-skills/skills/Exa-Search/` | 保留的 Exa restore 来源 |
 | `profiles/hera/mem0/semantic_memories.json` | 私有备份仓里的 Mem0 导出 |
 
 ## 当前记忆真相面
 
 - 普通聊天的长期事实主库是 Mem0，不是 `memory/MEMORY.md`
 - `history.jsonl` 是 archive substrate，不自动同步成 Mem0
+- `/new` 的后台 close-job 运行态在 `workspace/.state/session-close/`
 - `Dream` 当前运行在 `semantic_only`，只整理 Mem0
 - `MEMORY.md` 仍存在，但当前策略下保持最小化，不是主要长期记忆来源
 

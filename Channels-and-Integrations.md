@@ -29,9 +29,9 @@
 
 ### Google Workspace
 
-- 通过 `gws` CLI 接入
-- 范围：Gmail / Drive / Calendar
-- 认证：`~/.config/gws/`
+- 当前 skill 已通过 `agents.defaults.disabledSkills` 隐藏，不在日常 agent 路由里启用
+- `gws` CLI 和 `~/.config/gws/` 认证目录仍保留在磁盘上，方便将来恢复启用
+- 现状是“reversible disable”，不是卸载
 
 ### Mastodon
 
@@ -50,14 +50,19 @@
 - 后台任务：`bilibili_daily_share`（cron），每天随机扫首页推荐 → Telegram + Weixin
 - 登录失效时只发 Telegram 提醒，24h 不重复
 
-### Exa-Search（联网检索）
+### Tavily grounding（现网联网检索）
 
-- 现网 live skill：`~/.nanobot/workspace/skills/Exa-Search/scripts/exa_search.py`
-- restore 来源：`~/nanobot-workspace-skills/skills/Exa-Search/scripts/exa_search.py`
-- 当前通过第三方中转池接入：`exapool.chengtx.vip`
-- `EXA_API_KEY` + `EXA_BASE_URL` 通过 `/etc/default/nanobot` 注入 gateway
-- 对当前这台机器，缺少 `EXA_BASE_URL` 会退回官方 Exa 端点并导致中转池 key 鉴权失败
-- 如需详细内容，Exa 返回后再用 `web_fetch` 抓取
+- 当前首选 grounding skill：`~/.nanobot/workspace/skills/tavily-search-with-multi-key/`
+- 主密钥来源：`~/tavily.key`
+- 文件格式：一行一个 key，允许空行和 `#` 注释
+- 运行时会每次重新读取 `~/tavily.key`，新增 key 无需重启即可纳入轮询
+- 正常 agent 使用结果 `title/url/snippet` 做 grounding，不把 provider summary 当权威来源
+
+### Exa-Search（当前停用）
+
+- `Exa-Search` 当前也通过 `agents.defaults.disabledSkills` 隐藏
+- skill 目录和可能的 restore 来源仍保留，方便以后单独修复后恢复
+- 当前 wiki 不再把它视为现网主检索路径
 
 ### summarize
 
@@ -83,6 +88,7 @@
 - 当前是 Mem0-first：
   - 普通聊天先刷新 session scratchpad 和 promotion candidates
   - 不会把每轮聊天直接自动写进 Mem0
-  - `/new` 先 archive 到 `history.jsonl`，再 promotion 到 Mem0，并写 `session_close`
+  - `/new` 先立刻开启新会话，再在后台执行 `archive -> promotion -> session_close`
+  - `/new status` / `/new retry` 用于查看和重试后台 close-job
 - Dream 每 2 小时运行一次，当前是 `semantic_only`，只整理 Mem0，不写 `SOUL.md` / `USER.md` / `MEMORY.md`
 - 天气、新闻、一次性流水**不进**长期记忆

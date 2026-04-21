@@ -20,6 +20,7 @@
 | 登录态 | `~/.nanobot/weixin/`、`~/.nanobot/bilibili-auth/`、`~/.config/gws/`、`~/.config/toot/` |
 | 会话历史 | `~/.nanobot/workspace/sessions/` |
 | 短期记忆 sidecar | `~/.nanobot/workspace/memory/sessions/`（存在时随 workspace 一起备份） |
+| `/new` close-job 运行态 | `~/.nanobot/workspace/.state/session-close/`（存在时随 workspace 一起备份） |
 | durable archive | `~/.nanobot/workspace/memory/history.jsonl` |
 | Cron 注册 | `~/.nanobot/workspace/cron/jobs.json` |
 | 去重状态 | `services/mastodon-daily-share/state.json`、`services/bilibili-daily-share/state.json` |
@@ -85,6 +86,7 @@
 - 自动：`hera-skills-backup.timer` 每 3 天运行 `snapshot_source_machine.sh`
 - 自动快照期间会短暂冻结两个 timer 并整栈重启；这是当前设计，不是异常 crash
 - 备份成功后会自动生成 snapshot commit 并 push 到当前分支
+- 运维约定：正式快照前应先清理并提交 `nanobot` 与 `nanobot-ops-wiki.wiki`，避免接受脏源仓快照
 - 手动：
 
 ```bash

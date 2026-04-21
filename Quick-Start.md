@@ -33,7 +33,7 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 | 系统依赖 | 安装 git / python3 / Node 22 / npm / xray 等 |
 | 源码仓库 | 优先按 `bundle_path` 从灾备控制仓恢复源码；`track_mode=upstream` 的仓库会先 clone upstream 再覆盖本地快照 |
 | Python 环境 | 为 nanobot、codex-listener 创建 venv 并 editable install |
-| Helper CLI | 安装 toot（Mastodon）、gws（Google Workspace）、summarize、bilibili-cli venv |
+| Helper CLI | 安装 toot（Mastodon）、gws（保留认证）、summarize、bilibili-cli venv |
 | Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin、bilibili-auth 等 |
 | Root overlay | 恢复 systemd units、`/etc/default/nanobot`、journald 日志策略 |
 | 路径改写 | 自动把快照里的用户名/路径替换为当前机器的值 |
@@ -47,7 +47,7 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 
 - **Weixin**：如果 `~/.nanobot/weixin/account.json` 缺失或 token 过期，需要重新扫码。看 [Weixin Runbook](Weixin-Runbook)
 - **Bilibili**：如果 cookie 过期，下次自动分享任务会通过 Telegram 提醒你重新登录
-- **GWS / Mastodon**：如果上游 token 过期，按各自 CLI 提示重新授权
+- **GWS / Mastodon**：如果上游 token 过期，按各自 CLI 提示重新授权；注意 GWS 当前默认不在 agent 路由里启用
 - **Telegram**：当前默认裸连，不需要代理。如果网络不通，参见 [Upgrade and Rollback](Upgrade-and-Rollback) 里的 Xray 回滚材料
 
 ---
@@ -122,10 +122,11 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 |---|---|---|
 | Telegram | ✅ | 走内置 `telegram` channel，裸连 |
 | Weixin | ✅ | 内置 `weixin` direct channel（gateway 单进程承载） |
-| Google Workspace | ✅ | Gmail / Drive / Calendar |
+| Google Workspace | ⏸️ | skill 默认隐藏；CLI 与认证仍保留 |
 | Mastodon | ✅ | 读时间线、关注、点赞、收藏 |
 | Bilibili | ✅ | 首页推荐，依赖登录态 |
-| Exa-Search | ✅ | 现网 live skill + 第三方中转 `exapool.chengtx.vip` |
+| Tavily grounding | ✅ | 当前首选联网 grounding，读取 `~/tavily.key` |
+| Exa-Search | ⏸️ | skill 默认隐藏，保留目录作以后修复 |
 | summarize | ✅ | AxonHub OpenAI-compatible |
 | 每日天气 | ✅ | 06:30，Telegram + Weixin 双发 |
 | Mastodon 随机分享 | ✅ | 08:00-20:00 随机，Telegram 主发 + Weixin 镜像 |
@@ -142,15 +143,18 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 /opt/ai-stack/codex-listener       ← 任务桥源码
 ~/.nanobot/config.json             ← 主聊天配置
 ~/.nanobot/workspace/              ← prompts / skills / sessions
-~/.nanobot/workspace/skills/Exa-Search/  ← 现网 live Exa skill
+~/.nanobot/workspace/.state/session-close/  ← /new 后台 close-job 运行态
+~/.nanobot/workspace/skills/tavily-search-with-multi-key/  ← 现网 Tavily grounding skill
+~/.nanobot/workspace/skills/Exa-Search/  ← 保留的 disabled Exa skill
 ~/.nanobot/workspace/cron/jobs.json   ← 社交分享等 cron 注册
 ~/.nanobot/weixin/account.json     ← 微信 direct 登录态
 ~/.nanobot/bilibili-auth/          ← Bilibili 登录态
-~/.config/gws/                     ← GWS 认证
+~/.config/gws/                     ← GWS 认证（当前 skill 默认隐藏）
 ~/.config/toot/                    ← Mastodon 认证
-/etc/default/nanobot               ← Exa 的 `EXA_API_KEY` + `EXA_BASE_URL` 等运行时环境变量
+/etc/default/nanobot               ← systemd 运行时环境变量
 ~/nanobot-workspace-skills/         ← 灾备控制仓（本地 checkout）
-~/nanobot-workspace-skills/skills/Exa-Search/  ← restore 时回铺到 workspace 的 Exa skill 来源
+~/nanobot-workspace-skills/skills/tavily-search-with-multi-key/  ← restore 时回铺到 workspace 的 Tavily skill 来源
+~/nanobot-workspace-skills/skills/Exa-Search/  ← 保留的 Exa restore 来源
 ```
 
 ---

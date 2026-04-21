@@ -20,17 +20,29 @@ git merge origin/main
 - Weixin direct-channel 兼容层（`mirrorWeixinAllowFrom`、legacy state migration）
 - semantic memory / Mem0
 - session scratchpad + promotion candidates
+- async `/new` close-job 语义（立即开新会话、后台 finalize、`/new status`、`/new retry`）
 - `Dream semantic_only`
 - `/new` 的“raw fallback 仍算 archive success”语义
+- Tavily grounding 与 `google-workspace` / `Exa-Search` disabled-skills 策略
 - daily digest 双发
 
 **合并后重查**：
 
 - `LOCAL_PATCHES.md`
-- `docs/MEMORY.md`
+- `docs/memory.md`
 - `README.md`
 - `docs/weixin-bridge-maintenance.md`
+- `~/nanobot-ops-wiki.wiki/`
 - workspace prompt / skills 路由是否仍匹配
+
+**升级收尾顺序**：
+
+1. 先把 `/opt/ai-stack/nanobot` 提交并清干净
+2. 再把 `~/nanobot-ops-wiki.wiki` 提交并清干净
+3. 然后运行 `~/nanobot-workspace-skills/scripts/snapshot_source_machine.sh`
+4. 最后确认 `~/nanobot-workspace-skills` 也保持 clean tree
+
+`working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
 
 ## Node 22
 
@@ -77,6 +89,8 @@ git merge origin/main
 - [ ] Telegram 文本正常收发
 - [ ] Weixin 文本正常收发
 - [ ] Weixin 图片入站不回归
+- [ ] `/new` 会立即开新会话
+- [ ] `/new status`、`/new retry` 正常
 - [ ] `/new` 在 raw archive fallback 成功时不会误报失败
 - [ ] Dream 仍保持 `semantic_only`，不回退到 Markdown memory 编辑
 - [ ] `daily-digest` 仍在 06:30，Telegram + Weixin 双发

@@ -54,13 +54,15 @@
 |---|---|---|
 | live session | `~/.nanobot/workspace/sessions/` | 保存当前会话正文和 tool 过程 |
 | short-term sidecar | `~/.nanobot/workspace/memory/sessions/<session_key>/` | 保存 `SCRATCHPAD.md` 与 `promotion_candidates.jsonl` |
+| async close-job queue | `~/.nanobot/workspace/.state/session-close/<session_key>/` | 保存 `/new` 后台收尾 job JSON 与失败状态 |
 | archive substrate | `~/.nanobot/workspace/memory/history.jsonl` | 记录会话归档和 `session_close` 结构化条目 |
 | long-term facts | `~/.nanobot/state/mem0/qdrant/` | Mem0 主长期记忆库 |
 
 当前策略：
 
 - 普通聊天不会直接自动写 Mem0；先刷新 short-term scratchpad 和 promotion candidates
-- `/new` 先 archive 到 `history.jsonl`，再 promotion 到 Mem0，再写 `session_close`
+- `/new` 会先立即开启新会话，把旧会话的 `archive -> promotion -> session_close` 放到后台 close-job
+- `/new status` / `/new retry` 用于查看和重试后台收尾
 - Dream 每 2 小时在 gateway 内部调度一次，当前是 `semantic_only`，只整理 Mem0，不写 Markdown memory 文件
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
@@ -98,4 +100,5 @@
 - Telegram 聊天走内置 `telegram` channel
 - Weixin 走内置 `weixin` direct channel，由 `nanobot-gateway` 自身承载
 - `nanobot-gateway` 是中心，listener / digest / cron / Dream 都围绕它工作
+- `~/.nanobot/workspace/.state/session-close/` 是 `/new` 后台收尾的运行态真相面之一
 - `hera-skills-backup.timer` 不是只导出 Mem0；它会短暂停掉生产栈并在收尾做整栈健康恢复
