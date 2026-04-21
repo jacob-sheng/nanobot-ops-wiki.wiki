@@ -17,7 +17,7 @@
 | 语义记忆 | `profiles/hera/mem0/semantic_memories.json` |
 | Secrets | `profiles/hera/secrets/` |
 | 源码锁定 | `manifests/repos.lock.yaml`（区分 `upstream` 与 `bundled` repo，并记录 `bundle_path`） |
-| Helper CLI 版本 | `manifests/repos.lock.yaml -> helper_clis`（Node + `gws` / `summarize` / `codex` 全局 npm 版本） |
+| Helper CLI 版本 | `manifests/repos.lock.yaml -> helper_clis`（Node + 当前 source-machine PATH 实际命中的 `gws` / `summarize` / `codex` 版本） |
 | 登录态 | `~/.nanobot/weixin/`、`~/.nanobot/bilibili-auth/`、`~/.config/gws/`、`~/.config/toot/` |
 | Codex 最小运行态 | `~/.codex/config.toml`、`version.json`、`skills/`、`superpowers/`、`vendor_imports/`、`auth.json`、`.credentials.json` |
 | 会话历史 | `~/.nanobot/workspace/sessions/` |
