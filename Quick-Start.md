@@ -33,8 +33,8 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 | 系统依赖 | 安装 git / python3 / Node 22 / npm / xray 等 |
 | 源码仓库 | 优先按 `bundle_path` 从灾备控制仓恢复源码；`track_mode=upstream` 的仓库会先 clone upstream 再覆盖本地快照 |
 | Python 环境 | 为 nanobot、codex-listener 创建 venv 并 editable install |
-| Helper CLI | 安装 toot（Mastodon）、gws（保留认证）、summarize、bilibili-cli venv |
-| Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin、bilibili-auth 等 |
+| Helper CLI | 按 `manifests/repos.lock.yaml -> helper_clis` 安装 manifest 锁定的 `gws`、`summarize`、`codex`；Mastodon / Bilibili 维持现有链路 |
+| Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin、bilibili-auth、最小 `~/.codex/` 运行态等 |
 | Root overlay | 恢复 systemd units、`/etc/default/nanobot`、journald 日志策略 |
 | 路径改写 | 自动把快照里的用户名/路径替换为当前机器的值 |
 | Mem0 | 导入语义记忆到 Qdrant |
@@ -48,6 +48,7 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 - **Weixin**：如果 `~/.nanobot/weixin/account.json` 缺失或 token 过期，需要重新扫码。看 [Weixin Runbook](Weixin-Runbook)
 - **Bilibili**：如果 cookie 过期，下次自动分享任务会通过 Telegram 提醒你重新登录
 - **GWS / Mastodon**：如果上游 token 过期，按各自 CLI 提示重新授权；注意 GWS 当前默认不在 agent 路由里启用
+- **Codex**：恢复只保证最小可运行态；历史 `~/.codex/sessions/` 不在正式灾备面里
 - **Telegram**：当前默认裸连，不需要代理。如果网络不通，参见 [Upgrade and Rollback](Upgrade-and-Rollback) 里的 Xray 回滚材料
 
 ---
@@ -84,6 +85,7 @@ journalctl -u daily-digest.service -n 50 --no-pager
 - gateway 有没有 `WeChat channel starting with long-poll...` → 说明微信 direct channel 已启动
 - gateway 有没有 `WeChat login failed` → 说明微信登录态缺失或失效，需要处理
 - gateway 有没有 `Telegram bot @... connected` → 说明 Telegram channel 真正起来了
+- `codex --version` 是否成功 → 说明 Codex CLI 已按快照版本恢复，可供 `codex-listener` 调用
 - daily-digest 最近一次有没有 Telegram + Weixin 发送结果 → 说明推送正常
 - 如果看到 `hera-skills-backup.timer` 触发时短暂 stop/start 两个 daemon，这是新的受控备份流程，不是异常退出
 
@@ -151,6 +153,7 @@ sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
 ~/.nanobot/bilibili-auth/          ← Bilibili 登录态
 ~/.config/gws/                     ← GWS 认证（当前 skill 默认隐藏）
 ~/.config/toot/                    ← Mastodon 认证
+~/.codex/                          ← Codex 最小运行态（不含 sessions 历史）
 /etc/default/nanobot               ← systemd 运行时环境变量
 ~/nanobot-workspace-skills/         ← 灾备控制仓（本地 checkout）
 ~/nanobot-workspace-skills/skills/tavily-search-with-multi-key/  ← restore 时回铺到 workspace 的 Tavily skill 来源

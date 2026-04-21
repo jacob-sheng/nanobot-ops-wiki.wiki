@@ -11,6 +11,7 @@
 | `~/.nanobot/config.json` | 主聊天配置：provider、模型、channels、memory |
 | `~/.nanobot/workspace/cron/jobs.json` | nanobot 内置 cron 注册（社交分享等） |
 | `~/.summarize/config.json` | summarize CLI 模型和网关配置 |
+| `~/nanobot-workspace-skills/manifests/repos.lock.yaml` | 灾备恢复真相面：源码锁定 + helper CLI 精确版本 |
 
 ## 认证 / 状态目录
 
@@ -29,6 +30,8 @@
 | `~/axonhub.key` | AxonHub API key（保留作运维材料；当前 live provider key 真相面仍在 `~/.nanobot/config.json`） |
 | `~/NIM.key` | NVIDIA NIM embeddings key |
 | `~/tavily.key` | Tavily grounding key 文件；一行一个 key，允许 `#` 注释 |
+| `~/.codex/auth.json` | Codex CLI 登录态 |
+| `~/.codex/.credentials.json` | Codex CLI 凭据缓存 |
 | `/etc/default/nanobot` | systemd 运行时环境变量；当前不应再把 Exa 视为主检索真相面 |
 | `/usr/local/etc/xray/client-telegram.json` | Xray 回滚配置（非主链路） |
 
@@ -46,6 +49,8 @@
 | `~/.nanobot/state/mem0/qdrant/` | Mem0 本地运行态存储 |
 | `~/.nanobot/weixin/` | Weixin direct channel 状态目录 |
 | `~/.nanobot/media/` | 入站媒体缓存 |
+| `~/.codex/` | Codex 最小运行态；正式灾备仅覆盖 config/auth/skills/superpowers/vendor_imports，不含 `sessions/` 历史 |
+| `~/.local/bin/local_rsync_stack_restore.sh` | 作为运维脚本被快照；不代表旧本地 rsync 灾备链重新启用 |
 | `~/nanobot-workspace-skills/skills/tavily-search-with-multi-key/` | restore 时会回铺到 workspace 的 Tavily skill 来源 |
 | `~/nanobot-workspace-skills/skills/Exa-Search/` | 保留的 Exa restore 来源 |
 | `profiles/hera/mem0/semantic_memories.json` | 私有备份仓里的 Mem0 导出 |
@@ -57,6 +62,7 @@
 - `/new` 的后台 close-job 运行态在 `workspace/.state/session-close/`
 - `Dream` 当前运行在 `semantic_only`，只整理 Mem0
 - `MEMORY.md` 仍存在，但当前策略下保持最小化，不是主要长期记忆来源
+- `Codex` 当前正式恢复语义是“最小可运行”，不是恢复全部历史 `~/.codex/sessions`
 
 ## 权限原则
 

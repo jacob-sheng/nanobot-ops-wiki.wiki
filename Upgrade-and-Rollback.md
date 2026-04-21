@@ -14,6 +14,16 @@ git merge origin/main
 
 > 当前机器里，`nanobot` 和 `codex-listener` 的默认跟踪源都应收敛到官方 `origin`；`fork` / `github-backup` 只保留作审计 remote。默认恢复链路已经不再包含 `nanobot-telegram-planbridge`。
 
+当前合并便利性审查结论：
+
+- `/new` 收敛后，`nanobot/command/builtin.py` 和 `session_memory/*` 的局部冲突面已经缩小
+- 未来上游合并的主要高风险区仍是：
+  - `nanobot/agent/memory.py`
+  - `nanobot/agent/loop.py`
+  - `nanobot/channels/telegram.py`
+  - `nanobot/cli/commands.py`
+- 当前策略是不再继续扩大 nanobot 核心 patch 面；优先把灾备、文档和恢复契约补齐
+
 **合并前确认**本地定制不被覆盖：
 
 - AxonHub custom provider 路径
@@ -43,6 +53,7 @@ git merge origin/main
 4. 最后确认 `~/nanobot-workspace-skills` 也保持 clean tree
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
+wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避免文档落后于机器真相。
 
 ## Node 22
 
@@ -53,6 +64,12 @@ git merge origin/main
 | 回滚脚本 | `~/.nanobot/bin/rollback_node22.sh` |
 
 > 任何涉及 Node 22 或 `summarize` 的变更，都要先确认 `summarize` 可正常运行。
+
+当前 helper CLI restore 约定：
+
+- `gws`、`summarize`、`codex` 改为按 `manifests/repos.lock.yaml -> helper_clis` 精确版本恢复
+- `codex` 只恢复最小运行态，不恢复 `~/.codex/sessions/` 历史
+- `mastodon`、`bilibili` 本轮不改恢复链路
 
 ## Provider 切换
 

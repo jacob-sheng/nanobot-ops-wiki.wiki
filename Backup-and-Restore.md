@@ -17,7 +17,9 @@
 | 语义记忆 | `profiles/hera/mem0/semantic_memories.json` |
 | Secrets | `profiles/hera/secrets/` |
 | 源码锁定 | `manifests/repos.lock.yaml`（区分 `upstream` 与 `bundled` repo，并记录 `bundle_path`） |
+| Helper CLI 版本 | `manifests/repos.lock.yaml -> helper_clis`（Node + `gws` / `summarize` / `codex` 全局 npm 版本） |
 | 登录态 | `~/.nanobot/weixin/`、`~/.nanobot/bilibili-auth/`、`~/.config/gws/`、`~/.config/toot/` |
+| Codex 最小运行态 | `~/.codex/config.toml`、`version.json`、`skills/`、`superpowers/`、`vendor_imports/`、`auth.json`、`.credentials.json` |
 | 会话历史 | `~/.nanobot/workspace/sessions/` |
 | 短期记忆 sidecar | `~/.nanobot/workspace/memory/sessions/`（存在时随 workspace 一起备份） |
 | `/new` close-job 运行态 | `~/.nanobot/workspace/.state/session-close/`（存在时随 workspace 一起备份） |
@@ -26,6 +28,7 @@
 | 去重状态 | `services/mastodon-daily-share/state.json`、`services/bilibili-daily-share/state.json` |
 | Telegram 重试队列 | `~/.nanobot/state/telegram_outbox.json` |
 | Dream 版本历史 | `profiles/hera/home_overlay/.nanobot/workspace/.dream_git.tgz`（恢复时还原到 `~/.nanobot/workspace/.git`） |
+| 运维脚本 | `~/.local/bin/upload_skills_backup.sh`、`~/.local/bin/local_rsync_stack_restore.sh` |
 
 ### ❌ 不纳入快照
 
@@ -37,6 +40,7 @@
 | `profiles/hera/home_overlay/.nanobot/workspace/memory/MEMORY.md` 的 live 内容 | snapshot 会保留占位空文件；当前长期记忆真相面是 Mem0 + `history.jsonl` |
 | `~/.nanobot/backup/update-*` | 本地升级回滚档案，体积大，继续视为运维侧材料而非正式灾备面 |
 | `~/.nanobot/venvs/` | helper 运行时环境，恢复时按 lockfile / pip 重建 |
+| `~/.codex/sessions/`、`logs_*.sqlite`、`state_*.sqlite`、`cache/`、`history.jsonl`、`shell_snapshots/` | Codex 只保留最小可运行态，不备份历史/缓存 |
 | `last_prepare.json` | 短期 callback 缓存 |
 | `bilibili-auth/qr.png` | 临时二维码 |
 | `node_modules` / `__pycache__` | 可重建 |
@@ -62,6 +66,8 @@
 | Telegram retry state | `~/.nanobot/state/telegram_outbox.json` 会随 home overlay 恢复，避免重试队列静默丢失 |
 | Dream 历史恢复 | `workspace/.git` 不走通用 rsync，而是由 `.dream_git.tgz` 单独归档并恢复；老快照没有它时仍可恢复，只是没有历史版本 |
 | venv 重建 | bilibili-cli 按 lockfile 重建（固定 httpx backend），mastodon-cli / gws / summarize 全部重装 |
+| Helper CLI 锁版本 | Node 与 `gws` / `summarize` / `codex` 按 `helper_clis` 精确版本安装，不再默认装最新 |
+| Codex 最小恢复 | 恢复 `~/.codex` 的最小运行态并验证 `codex --version`，但不恢复 `sessions/` 历史 |
 | `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流；`nanobot` / `codex-listener` 这里也统一写官方仓，不再回退到个人 fork |
 | snapshot 自动提交 | `snapshot_source_machine.sh` 会在备份仓创建 Git commit 并 push，随后按健康门恢复运行栈 |
 
@@ -87,6 +93,7 @@
 - 自动快照期间会短暂冻结两个 timer 并整栈重启；这是当前设计，不是异常 crash
 - 备份成功后会自动生成 snapshot commit 并 push 到当前分支
 - 运维约定：正式快照前应先清理并提交 `nanobot` 与 `nanobot-ops-wiki.wiki`，避免接受脏源仓快照
+- wiki 仍只靠远端 Git，不属于 snapshot/restore 真相面；但正式备份前后都应先 push，避免文档状态落后于机器真相
 - 手动：
 
 ```bash
