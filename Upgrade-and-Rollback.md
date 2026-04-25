@@ -24,6 +24,7 @@ git merge origin/main
   - `nanobot/cli/commands.py`
 - 当前策略是不再继续扩大 nanobot 核心 patch 面；优先把灾备、文档和恢复契约补齐
 - 2026-04-25 额外确认：`nanobot/cli/commands.py` 是 cron 系统任务接线热点；内置 `dream` 必须走 `system_event -> agent.dream.run()`，不能回退到普通 `agent.process_direct()` 对话路径
+- 2026-04-25 再次合并到 `origin/main@830211b` 后，上述约束仍保持有效；本轮全量 `pytest` 通过后再允许提交和快照
 
 **合并前确认**本地定制不被覆盖：
 
@@ -53,6 +54,14 @@ git merge origin/main
 2. 再把 `~/nanobot-ops-wiki.wiki` 提交并清干净
 3. 然后运行 `~/nanobot-workspace-skills/scripts/snapshot_source_machine.sh`
 4. 最后确认 `~/nanobot-workspace-skills` 也保持 clean tree
+
+2026-04-25 这轮 `830211b` 合并后的最小收尾记录应包含：
+
+- nanobot merge commit
+- 全量测试结果（当前基线：`2372 passed, 5 skipped`）
+- snapshot commit
+- wiki commit
+- `nanobot-gateway` / `codex-listener` 服务状态
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
 wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避免文档落后于机器真相。
@@ -112,6 +121,8 @@ wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避�
 - [ ] `/new` 会立即开新会话
 - [ ] `/new status`、`/new retry` 正常
 - [ ] `/new` 在 raw archive fallback 成功时不会误报失败
+- [ ] `/new` 仍保持本地异步语义：立即开新会话，归档/提升在后台 close-job 跑，失败经 `/new status` / `/new retry` 与后台 notice 暴露
 - [ ] Dream 仍保持 `semantic_only`，不回退到 Markdown memory 编辑
 - [ ] scheduled Dream 日志出现 `Dream: processing...` / `Dream done...` 时才算真的整理；只出现 `Cron: executing job 'dream'` 加普通回复不算
+- [ ] cron add-job 仍要求显式 `message=`；不要依赖旧的 “name 兼作 message” 调用方式
 - [ ] `daily-digest` 仍在 06:30，Telegram + Weixin 双发
