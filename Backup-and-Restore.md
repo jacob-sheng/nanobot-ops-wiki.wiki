@@ -29,6 +29,7 @@
 | Telegram 重试队列 | `~/.nanobot/state/telegram_outbox.json` |
 | Dream 版本历史 | `profiles/hera/home_overlay/.nanobot/workspace/.dream_git.tgz`（恢复时还原到 `~/.nanobot/workspace/.git`） |
 | 运维脚本 | `~/.local/bin/upload_skills_backup.sh`、`~/.local/bin/local_rsync_stack_restore.sh` |
+| 运行源码快照 | `profiles/hera/repo_sources/nanobot/`、`profiles/hera/repo_sources/codex-listener/`，由 `manifests/repos.lock.yaml` 锁定 commit / branch / dirty 状态 |
 
 ### ❌ 不纳入快照
 
@@ -43,6 +44,7 @@
 | `~/.codex/sessions/`、`logs_*.sqlite`、`state_*.sqlite`、`cache/`、`history.jsonl`、`shell_snapshots/` | Codex 只保留最小可运行态，不备份历史/缓存 |
 | `last_prepare.json` | 短期 callback 缓存 |
 | `bilibili-auth/qr.png` | 临时二维码 |
+| `hera-local-rsync-backup.*` 活动链路 | 已退役；系统里只保留 `.retired` 单元和 `local_rsync_stack_restore.sh` 操作材料，当前没有活动 backup timer，也没有 `local_rsync_stack_backup.sh` |
 | `node_modules` / `__pycache__` | 可重建 |
 | 系统日志（journald） | 不属于应用层 |
 
@@ -70,6 +72,7 @@
 | Codex 最小恢复 | 恢复 `~/.codex` 的最小运行态并验证 `codex --version`，但不恢复 `sessions/` 历史 |
 | `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流；`nanobot` / `codex-listener` 这里也统一写官方仓，不再回退到个人 fork |
 | snapshot 自动提交 | `snapshot_source_machine.sh` 会在备份仓创建 Git commit 并 push，随后按健康门恢复运行栈 |
+| 最近实测基线 | 2026-04-25 snapshot `c5437eb` 捕获 `nanobot` commit `4de87c9`，manifest 记录 `dirty_snapshot=false`，运行栈健康门一次通过 |
 
 当前 repo 分类：
 
@@ -92,6 +95,7 @@
 - 自动：`hera-skills-backup.timer` 每 3 天运行 `snapshot_source_machine.sh`
 - 自动快照期间会短暂冻结两个 timer 并整栈重启；这是当前设计，不是异常 crash
 - 备份成功后会自动生成 snapshot commit 并 push 到当前分支
+- 旧 `hera-local-rsync-backup.timer` 当前未安装/未启用；如果只看到 `.retired` 文件，这是预期状态
 - 运维约定：正式快照前应先清理并提交 `nanobot` 与 `nanobot-ops-wiki.wiki`，避免接受脏源仓快照
 - wiki 仍只靠远端 Git，不属于 snapshot/restore 真相面；但正式备份前后都应先 push，避免文档状态落后于机器真相
 - 手动：

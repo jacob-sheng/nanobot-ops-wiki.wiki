@@ -21,7 +21,8 @@
    └── Weixin ──► 内置 weixin direct  │    workspace cron
                    channel (long-poll)│    (jobs.json)
                                      │    ├─ mastodon_daily_share
-                                     │    └─ bilibili_daily_share
+                                     │    ├─ bilibili_daily_share
+                                     │    └─ dream system_event
                             ┌────────┘
                             ▼
               daily-digest.timer ──► 06:30 天气双发
@@ -48,6 +49,8 @@
 | `daily-digest.timer` | 每天 06:30 | 天气摘要 → Telegram + Weixin 双发 |
 | `hera-skills-backup.timer` | 每 3 天 | 冻结两个 timer，整栈 stop 后做全量快照，再按健康门拉起 |
 
+> 旧 `hera-local-rsync-backup.timer` 已退役；当前系统里只有 `.retired` 单元文件，不是活动 timer。
+
 ### gateway 内部记忆运行时
 
 | 层 | 当前位置 | 当前行为 |
@@ -63,7 +66,7 @@
 - 普通聊天不会直接自动写 Mem0；先刷新 short-term scratchpad 和 promotion candidates
 - `/new` 会先立即开启新会话，把旧会话的 `archive -> promotion -> session_close` 放到后台 close-job
 - `/new status` / `/new retry` 用于查看和重试后台收尾
-- Dream 每 2 小时在 gateway 内部调度一次，当前是 `semantic_only`，只整理 Mem0，不写 Markdown memory 文件
+- Dream 每 2 小时在 gateway 内部以 `system_event` 调度一次，当前是 `semantic_only`，只整理 Mem0，不写 Markdown memory 文件；该任务应直接调用 Dream runtime，不产生普通 `cron_dream` 聊天回复
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 
@@ -102,3 +105,4 @@
 - `nanobot-gateway` 是中心，listener / digest / cron / Dream 都围绕它工作
 - `~/.nanobot/workspace/.state/session-close/` 是 `/new` 后台收尾的运行态真相面之一
 - `hera-skills-backup.timer` 不是只导出 Mem0；它会短暂停掉生产栈并在收尾做整栈健康恢复
+- local rsync disaster-recovery 链路不是当前支持路径；`local_rsync_stack_restore.sh` 只作为操作材料被快照

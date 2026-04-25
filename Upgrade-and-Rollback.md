@@ -23,6 +23,7 @@ git merge origin/main
   - `nanobot/channels/telegram.py`
   - `nanobot/cli/commands.py`
 - 当前策略是不再继续扩大 nanobot 核心 patch 面；优先把灾备、文档和恢复契约补齐
+- 2026-04-25 额外确认：`nanobot/cli/commands.py` 是 cron 系统任务接线热点；内置 `dream` 必须走 `system_event -> agent.dream.run()`，不能回退到普通 `agent.process_direct()` 对话路径
 
 **合并前确认**本地定制不被覆盖：
 
@@ -32,6 +33,7 @@ git merge origin/main
 - session scratchpad + promotion candidates
 - async `/new` close-job 语义（立即开新会话、后台 finalize、`/new status`、`/new retry`）
 - `Dream semantic_only`
+- scheduled Dream 直接调用 Dream runtime，不产生普通 `cron_dream` 聊天回复
 - `/new` 的“raw fallback 仍算 archive success”语义
 - Tavily grounding 与 `google-workspace` / `Exa-Search` disabled-skills 策略
 - daily digest 双发
@@ -54,6 +56,7 @@ git merge origin/main
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
 wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避免文档落后于机器真相。
+旧 local-rsync 备份链路已退役；不要把 `hera-local-rsync-backup.*.retired` 或 `local_rsync_stack_restore.sh` 当作活动备份覆盖面。
 
 ## Node 22
 
@@ -110,4 +113,5 @@ wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避�
 - [ ] `/new status`、`/new retry` 正常
 - [ ] `/new` 在 raw archive fallback 成功时不会误报失败
 - [ ] Dream 仍保持 `semantic_only`，不回退到 Markdown memory 编辑
+- [ ] scheduled Dream 日志出现 `Dream: processing...` / `Dream done...` 时才算真的整理；只出现 `Cron: executing job 'dream'` 加普通回复不算
 - [ ] `daily-digest` 仍在 06:30，Telegram + Weixin 双发
