@@ -25,6 +25,8 @@ git merge origin/main
 - 当前策略是不再继续扩大 nanobot 核心 patch 面；优先把灾备、文档和恢复契约补齐
 - 2026-04-25 额外确认：`nanobot/cli/commands.py` 是 cron 系统任务接线热点；内置 `dream` 必须走 `system_event -> agent.dream.run()`，不能回退到普通 `agent.process_direct()` 对话路径
 - 2026-04-25 再次合并到 `origin/main@830211b` 后，上述约束仍保持有效；本轮全量 `pytest` 通过后再允许提交和快照
+- 2026-04-26 小步吸收到 `origin/main@fd3d7ea` 后，新增 `ask_user` 工具已保留；当前结论是它没有打坏本机 `/new`、cron Dream、Telegram/Weixin 常规体验
+- 2026-04-26 同时确认：邮件附件出站缺口仍在上游 `email` channel / `email-ops` 发信路径里，本轮不修，只记录为待上游或单独本地补丁处理
 
 **合并前确认**本地定制不被覆盖：
 
@@ -59,6 +61,22 @@ git merge origin/main
 
 - nanobot merge commit
 - 全量测试结果（当前基线：`2372 passed, 5 skipped`）
+- snapshot commit
+- wiki commit
+- `nanobot-gateway` / `codex-listener` 服务状态
+
+2026-04-26 这轮 `fd3d7ea` 小步吸收后的最小收尾记录应包含：
+
+- nanobot merge commit
+- 热点回归结果：
+  - `tests/agent/test_ask_user.py`
+  - `tests/cli/test_commands.py -k "cron or gateway or new"`
+  - `tests/command/test_builtin_dream.py`
+  - `tests/cron/test_cron_service.py`
+  - `tests/agent/test_loop_progress.py tests/agent/test_loop_save_turn.py tests/agent/test_unified_session.py`
+  - `tests/channels/test_telegram_channel.py tests/channels/test_email_channel.py`
+  - `tests/test_msteams.py`
+  - `tests/agent/test_dream.py tests/agent/test_consolidator.py tests/session_memory tests/utils/test_email_ops.py`
 - snapshot commit
 - wiki commit
 - `nanobot-gateway` / `codex-listener` 服务状态
@@ -126,3 +144,4 @@ wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避�
 - [ ] scheduled Dream 日志出现 `Dream: processing...` / `Dream done...` 时才算真的整理；只出现 `Cron: executing job 'dream'` 加普通回复不算
 - [ ] cron add-job 仍要求显式 `message=`；不要依赖旧的 “name 兼作 message” 调用方式
 - [ ] `daily-digest` 仍在 06:30，Telegram + Weixin 双发
+- [ ] 若保留了 `ask_user`：CLI 继续走文本选项回退，Telegram 按钮正常，且用户回复不会重复作为普通 user turn 持久化
