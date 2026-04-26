@@ -30,9 +30,10 @@
 | `~/axonhub.key` | AxonHub API key（保留作运维材料；当前 live provider key 真相面仍在 `~/.nanobot/config.json`） |
 | `~/NIM.key` | NVIDIA NIM embeddings key |
 | `~/tavily.key` | Tavily grounding key 文件；一行一个 key，允许 `#` 注释 |
+| `~/email.key` | linux.do 邮箱账号材料；两行格式：第 1 行邮箱、第 2 行密码 |
 | `~/.codex/auth.json` | Codex CLI 登录态 |
 | `~/.codex/.credentials.json` | Codex CLI 凭据缓存 |
-| `/etc/default/nanobot` | systemd 运行时环境变量；当前不应再把 Exa 视为主检索真相面 |
+| `/etc/default/nanobot` | systemd 运行时环境变量；包含邮箱 env 引用的解析值，当前不应再把 Exa 视为主检索真相面 |
 | `/usr/local/etc/xray/client-telegram.json` | Xray 回滚配置（非主链路） |
 
 ## 运行时与数据路径
@@ -45,10 +46,12 @@
 | `~/.nanobot/workspace/.state/session-close/` | `/new` 后台 close-job 运行态 |
 | `~/.nanobot/workspace/skills/tavily-search-with-multi-key/` | 当前首选 grounding skill |
 | `~/.nanobot/workspace/skills/Exa-Search/` | 保留在磁盘上的 disabled skill |
+| `~/.nanobot/workspace/skills/email-ops/` | 手动邮箱 skill；供 Telegram/Weixin 中按需查信/回信/发信 |
 | `~/.nanobot/workspace/sessions/` | 各聊天会话历史 JSONL |
 | `~/.nanobot/state/mem0/qdrant/` | Mem0 本地运行态存储 |
 | `~/.nanobot/weixin/` | Weixin direct channel 状态目录 |
 | `~/.nanobot/media/` | 入站媒体缓存 |
+| `~/.nanobot/email/external_reply_threads.json` | email channel 对第三方发件人的“每线程只自动回一次”记账状态 |
 | `~/.codex/` | Codex 最小运行态；正式灾备仅覆盖 config/auth/skills/superpowers/vendor_imports，不含 `sessions/` 历史 |
 | `~/.local/bin/local_rsync_stack_restore.sh` | 作为运维脚本被快照；不代表旧本地 rsync 灾备链重新启用 |
 | `~/nanobot-workspace-skills/skills/tavily-search-with-multi-key/` | restore 时会回铺到 workspace 的 Tavily skill 来源 |
@@ -68,4 +71,5 @@
 
 - `weixin`、`weixin-auth`、`bilibili-auth`、`gws`、`toot`、`summarize` 目录保持最小权限（700/600）
 - `/etc/default/nanobot` 的 secret 由 restore 脚本自动 `chmod 600`
+- `~/email.key` 由 restore 脚本自动 `chown Hera:Hera` 并 `chmod 600`
 - 正式恢复基线在私有仓 `jacob-sheng/nanobot-workspace-skills`
