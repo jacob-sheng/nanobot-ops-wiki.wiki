@@ -27,6 +27,9 @@ git merge origin/main
 - 2026-04-25 再次合并到 `origin/main@830211b` 后，上述约束仍保持有效；本轮全量 `pytest` 通过后再允许提交和快照
 - 2026-04-26 小步吸收到 `origin/main@fd3d7ea` 后，新增 `ask_user` 工具已保留；当前结论是它没有打坏本机 `/new`、cron Dream、Telegram/Weixin 常规体验
 - 2026-04-26 同时确认：邮件附件出站缺口仍在上游 `email` channel / `email-ops` 发信路径里，本轮不修，只记录为待上游或单独本地补丁处理
+- 2026-04-30 吸收到 `origin/main@3c20d161` 时继续采用“前后双快照”流程；pre-merge 灾备 commit 是 `8000ba0`
+- 2026-04-30 本轮新增上游 provider factory/runtime refresh、WebUI settings、cron channel metadata/session-key、max-message replay、heartbeat deliverability、Discord/Feishu/Slack/MS Teams 修复；本地 Mem0、Dream semantic_only、cron Dream 直接执行、async `/new`、Weixin、email whitelist + `email-ops` 均保留
+- 2026-04-30 验证基线：全量 Python `pytest` 为 `2619 passed, 5 skipped`；WebUI `npm test` 为 `44 passed`；`npm run build` 通过，仅有 Vite chunk-size warning
 
 **合并前确认**本地定制不被覆盖：
 
@@ -79,6 +82,15 @@ git merge origin/main
   - `tests/agent/test_dream.py tests/agent/test_consolidator.py tests/session_memory tests/utils/test_email_ops.py`
 - snapshot commit
 - wiki commit
+- `nanobot-gateway` / `codex-listener` 服务状态
+
+2026-04-30 这轮 `3c20d161` 吸收后的最小收尾记录应包含：
+
+- pre-merge snapshot commit：`8000ba0`
+- nanobot merge commit
+- post-merge snapshot commit
+- wiki commit
+- 全量 Python / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
