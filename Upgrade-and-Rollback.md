@@ -30,6 +30,9 @@ git merge origin/main
 - 2026-04-30 吸收到 `origin/main@3c20d161` 时继续采用“前后双快照”流程；pre-merge 灾备 commit 是 `8000ba0`
 - 2026-04-30 本轮新增上游 provider factory/runtime refresh、WebUI settings、cron channel metadata/session-key、max-message replay、heartbeat deliverability、Discord/Feishu/Slack/MS Teams 修复；本地 Mem0、Dream semantic_only、cron Dream 直接执行、async `/new`、Weixin、email whitelist + `email-ops` 均保留
 - 2026-04-30 验证基线：全量 Python `pytest` 为 `2619 passed, 5 skipped`；WebUI `npm test` 为 `44 passed`；`npm run build` 通过，仅有 Vite chunk-size warning
+- 2026-05-07 吸收到 `origin/main@536c456e` 后，新增上游 runner/tool safety、cron 持久化/坏文件保护、Dream cursor completed-batch 修复、channel allowlist/logging 修复、WebUI auth/bootstrap/title/streaming UX；本地 Mem0、Dream semantic_only、cron Dream 直接执行、async `/new`、`/switch`、Weixin、email whitelist + workspace `email-ops` 均保留
+- 2026-05-07 验证基线：全量 Python `pytest` 为 `2799 passed, 5 skipped`；WebUI `npm test` 为 `65 passed`；`npm run build` 通过，仅有既有 Vite chunk-size warning
+- 2026-05-07 备份脚本健康门已兼容当前 Weixin 日志串 `channel starting with long-poll...`；不再只匹配旧的 `WeChat channel starting with long-poll...`
 
 **合并前确认**本地定制不被覆盖：
 
@@ -92,6 +95,16 @@ git merge origin/main
 - wiki commit
 - 全量 Python / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态
+
+2026-05-07 这轮 `536c456e` 吸收后的最小收尾记录应包含：
+
+- pre-merge snapshot commit：`6ccfea6`
+- nanobot merge commit：`42d88499`
+- post-merge snapshot commit：`143dec3`
+- 灾备脚本健康门兼容修复 commit：`64ff602`
+- 全量 Python / WebUI test / WebUI build 结果
+- `nanobot-gateway` / `codex-listener` 服务状态
+- WebUI 若未来开放 LAN/公网，先配置 websocket `tokenIssueSecret` 或 static token；本轮未改变当前 runtime config
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
 wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避免文档落后于机器真相。
