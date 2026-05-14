@@ -36,7 +36,7 @@ git merge origin/main
 - 2026-05-14 先完成 Debian security package 更新，再吸收到 `origin/main@5d7f3f27`；pre-change snapshot 是 `4a111a4`，安全锚点是 `safe-update-20260514-premerge-main`，集成分支是 `integrate-20260514-origin-main`，merge commit 是 `0b8dfedd`
 - 2026-05-14 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 RequestContext/tool-loader、`AgentProgressHook`、`/model` presets、fallback provider、WebUI live-thread/navigation 修复、MCP probe hardening
 - 2026-05-14 验证基线：focused tests 为 `129 passed` / `407 passed` / `725 passed, 1 skipped`；全量 Python `pytest` 为 `3146 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `107 passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
-- 2026-05-14 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...`，最近日志扫描没有 `WeChat login failed` / traceback / error / critical match；post-change snapshot hash 在快照完成后补记
+- 2026-05-14 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...`，最近日志扫描没有 `WeChat login failed` / traceback / error / critical match；post-change snapshot 是 `6bcd945`
 
 **合并前确认**本地定制不被覆盖：
 
@@ -115,8 +115,8 @@ git merge origin/main
 - apt 升级结果：21 个 Debian security packages 已升级；无剩余 upgradable packages；`dpkg --audit` clean；failed units 为 0；手工 Node 22 未改动
 - pre-change snapshot commit：`4a111a4`
 - nanobot merge commit：`0b8dfedd`
-- post-change snapshot commit
-- wiki commit
+- post-change snapshot commit：`6bcd945`
+- wiki commit：`c4e90f6` + post-snapshot follow-up
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
 - `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
