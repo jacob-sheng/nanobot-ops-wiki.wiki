@@ -67,7 +67,7 @@
 - `/new` 会先立即开启新会话，把旧会话的 `archive -> promotion -> session_close` 放到后台 close-job
 - `/new status` / `/new retry` 用于查看和重试后台收尾
 - Dream 每 2 小时在 gateway 内部以 `system_event` 调度一次，当前是 `semantic_only`，只整理 Mem0，不写 Markdown memory 文件；该任务应直接调用 Dream runtime，不产生普通 `cron_dream` 聊天回复
-- 2026-04-25 合并到 `origin/main@830211b` 后，这套本地行为已再次回归验证；如果以后看到 `/new` 重新变成同步等待，或 cron Dream 开始写普通聊天回复，按回归处理
+- 2026-05-14 合并到 `origin/main@5d7f3f27` 后，这套本地行为已再次回归验证；如果以后看到 `/new` 重新变成同步等待，或 cron Dream 开始写普通聊天回复，按回归处理
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 
