@@ -51,7 +51,7 @@ git merge origin/main
 - async `/new` close-job 语义（立即开新会话、后台 finalize、`/new status`、`/new retry`）
 - `Dream semantic_only`
 - scheduled Dream 直接调用 Dream runtime，不产生普通 `cron_dream` 聊天回复
-- `/new` 的“raw fallback 仍算 archive success”语义
+- `/new` 的“raw fallback 仍算 archive success”语义；降级成功时后台 notice 应提示 `Previous session archived with raw fallback.`，`session_close` 记录应带 `archive_degraded=true` / `archive_fallback=raw`
 - Tavily grounding 与 `google-workspace` / `Exa-Search` disabled-skills 策略
 - daily digest 双发
 
@@ -195,6 +195,7 @@ wiki 仍不是 snapshot/restore 真相面，但升级前后都要先 push，避�
 - [ ] `/new` 会立即开新会话
 - [ ] `/new status`、`/new retry` 正常
 - [ ] `/new` 在 raw archive fallback 成功时不会误报失败
+- [ ] `/new` raw fallback 成功时不会阻塞 close-job 队列，后台 notice 区分 raw fallback，`session_close` 记录保留 degraded 审计字段
 - [ ] `/new` 仍保持本地异步语义：立即开新会话，归档/提升在后台 close-job 跑，失败经 `/new status` / `/new retry` 与后台 notice 暴露
 - [ ] Dream 仍保持 `semantic_only`，不回退到 Markdown memory 编辑
 - [ ] scheduled Dream 日志出现 `Dream: processing...` / `Dream done...` 时才算真的整理；只出现 `Cron: executing job 'dream'` 加普通回复不算

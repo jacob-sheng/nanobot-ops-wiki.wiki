@@ -23,7 +23,7 @@
 | 会话历史 | `~/.nanobot/workspace/sessions/` |
 | 短期记忆 sidecar | `~/.nanobot/workspace/memory/sessions/`（存在时随 workspace 一起备份） |
 | `/new` close-job 运行态 | `~/.nanobot/workspace/.state/session-close/`（存在时随 workspace 一起备份） |
-| durable archive | `~/.nanobot/workspace/memory/history.jsonl` |
+| durable archive | `~/.nanobot/workspace/memory/history.jsonl`（raw fallback 降级成功与 `session_close.archive_degraded` 审计字段都在这里） |
 | Cron 注册 | `~/.nanobot/workspace/cron/jobs.json` |
 | 去重状态 | `services/mastodon-daily-share/state.json`、`services/bilibili-daily-share/state.json` |
 | Telegram 重试队列 | `~/.nanobot/state/telegram_outbox.json` |
@@ -65,6 +65,7 @@
 | legacy 兼容迁移 | 如果旧快照里只有 `weixin-auth`，恢复时会自动迁移成 `~/.nanobot/weixin/account.json` |
 | Telegram 裸连 | 默认不启用 Xray 代理，`xray-client-telegram` 只保留作回滚件 |
 | Mem0 导入 | 从 `semantic_memories.json` 做逻辑导入，`MEMORY.md` 不是主记忆来源，也不保留 raw `history.db/qdrant` 内部状态 |
+| `/new` 降级审计 | LLM archive 失败但 raw archive 成功时仍恢复为成功归档；`history.jsonl` 中的 `session_close.archive_degraded=true` / `archive_fallback=raw` 是审计面，raw 对话原文不直接导入 Mem0 |
 | Telegram retry state | `~/.nanobot/state/telegram_outbox.json` 会随 home overlay 恢复，避免重试队列静默丢失 |
 | Dream 历史恢复 | `workspace/.git` 不走通用 rsync，而是由 `.dream_git.tgz` 单独归档并恢复；老快照没有它时仍可恢复，只是没有历史版本 |
 | venv 重建 | bilibili-cli 按 lockfile 重建（固定 httpx backend），mastodon-cli / gws / summarize 全部重装 |
