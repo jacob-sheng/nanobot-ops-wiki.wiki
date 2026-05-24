@@ -33,6 +33,10 @@ git merge origin/main
 - 2026-05-07 吸收到 `origin/main@536c456e` 后，新增上游 runner/tool safety、cron 持久化/坏文件保护、Dream cursor completed-batch 修复、channel allowlist/logging 修复、WebUI auth/bootstrap/title/streaming UX；本地 Mem0、Dream semantic_only、cron Dream 直接执行、async `/new`、`/switch`、Weixin、email whitelist + workspace `email-ops` 均保留
 - 2026-05-07 验证基线：全量 Python `pytest` 为 `2799 passed, 5 skipped`；WebUI `npm test` 为 `65 passed`；`npm run build` 通过，仅有既有 Vite chunk-size warning
 - 2026-05-07 备份脚本健康门已兼容当前 Weixin 日志串 `channel starting with long-poll...`；不再只匹配旧的 `WeChat channel starting with long-poll...`
+- 2026-05-24 先完成 Debian package 更新，再吸收到 `origin/main@ec992322`；pre-change snapshot 是 `53d7169`，安全锚点是 `safe-update-20260524-premerge-main`，集成分支是 `integrate-20260524-origin-main`，merge commit 是 `3f902538`
+- 2026-05-24 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 pairing、goal/long_task、CLI apps、Signal channel、provider image-generation、Weixin poll expiry 修复、WebUI streaming/sidebar/settings、exec/web safety hardening
+- 2026-05-24 验证基线：focused tests 为 `322 passed` / `1096 passed`；全量 Python `pytest` 为 `3709 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `189 passed`；`npm run build` 通过，仅 KaTeX/React warnings 与既有 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
+- 2026-05-24 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` / AxonHub `/v1/models` / 邮件 TLS connect 全部通过；post-change snapshot 在 clean-state 运行后追加到 wiki 末尾
 - 2026-05-14 先完成 Debian security package 更新，再吸收到 `origin/main@5d7f3f27`；pre-change snapshot 是 `4a111a4`，安全锚点是 `safe-update-20260514-premerge-main`，集成分支是 `integrate-20260514-origin-main`，merge commit 是 `0b8dfedd`
 - 2026-05-14 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 RequestContext/tool-loader、`AgentProgressHook`、`/model` presets、fallback provider、WebUI live-thread/navigation 修复、MCP probe hardening
 - 2026-05-14 验证基线：focused tests 为 `129 passed` / `407 passed` / `725 passed, 1 skipped`；全量 Python `pytest` 为 `3146 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `107 passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
@@ -119,6 +123,18 @@ git merge origin/main
 - wiki commit：`c4e90f6` + post-snapshot follow-up
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
+- `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
+
+2026-05-24 这轮 `ec992322` 吸收后的最小收尾记录应包含：
+
+- apt 升级结果：66 个 Debian packages 已升级；无剩余 upgradable packages；`dpkg --audit` clean；failed units 为 0；手工 Node 22 未改动
+- pre-change snapshot commit：`53d7169`
+- nanobot merge commit：`3f902538`
+- post-change snapshot commit：在 clean-state snapshot 完成后补记
+- wiki commit：本次升级记录 commit + post-snapshot follow-up
+- 全量 Python / workspace tests / WebUI test / WebUI build 结果
+- `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
+- 低污染探测：Telegram `getMe`、AxonHub `/v1/models`、邮件 TLS connect
 - `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
