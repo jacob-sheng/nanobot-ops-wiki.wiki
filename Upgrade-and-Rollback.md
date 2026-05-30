@@ -33,6 +33,10 @@ git merge origin/main
 - 2026-05-07 吸收到 `origin/main@536c456e` 后，新增上游 runner/tool safety、cron 持久化/坏文件保护、Dream cursor completed-batch 修复、channel allowlist/logging 修复、WebUI auth/bootstrap/title/streaming UX；本地 Mem0、Dream semantic_only、cron Dream 直接执行、async `/new`、`/switch`、Weixin、email whitelist + workspace `email-ops` 均保留
 - 2026-05-07 验证基线：全量 Python `pytest` 为 `2799 passed, 5 skipped`；WebUI `npm test` 为 `65 passed`；`npm run build` 通过，仅有既有 Vite chunk-size warning
 - 2026-05-07 备份脚本健康门已兼容当前 Weixin 日志串 `channel starting with long-poll...`；不再只匹配旧的 `WeChat channel starting with long-poll...`
+- 2026-05-30 先完成 Debian security package 更新，再吸收到 `origin/main@b2e43955`；pre-change snapshot 是 `c1e464d`，安全锚点是 `safe-update-20260530-premerge-main`，集成分支是 `integrate-20260530-origin-main`，merge commit 是 `e81aeca5`，本地文档提交是 `512bc960`
+- 2026-05-30 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、raw fallback degraded success、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 cron-based heartbeat、CLI Apps/MCP 统一、MCP presets、workspace access controls、Telegram webhook/ordered queue、WebUI media/workspaces/settings、provider `apiType` / `extraBody`、Step Plan、goal/subagent/concurrency、document extraction toggle、security/network fixes
+- 2026-05-30 验证基线：focused tests 为 `114 passed` / `27 passed` / `91 passed, 62 deselected` / `255 passed` / `95 passed` / `554 passed` / `94 passed`；全量 Python `pytest` 为 `3882 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 268 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
+- 2026-05-30 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` / 邮件 TLS connect 通过；AxonHub `/v1/models` 返回 `403 Forbidden`，按模型列表端点拒绝记录而非服务失败；post-change snapshot 待 clean-state snapshot 后补记
 - 2026-05-24 先完成 Debian package 更新，再吸收到 `origin/main@ec992322`；pre-change snapshot 是 `53d7169`，安全锚点是 `safe-update-20260524-premerge-main`，集成分支是 `integrate-20260524-origin-main`，merge commit 是 `3f902538`
 - 2026-05-24 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 pairing、goal/long_task、CLI apps、Signal channel、provider image-generation、Weixin poll expiry 修复、WebUI streaming/sidebar/settings、exec/web safety hardening
 - 2026-05-24 验证基线：focused tests 为 `322 passed` / `1096 passed`；全量 Python `pytest` 为 `3709 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `189 passed`；`npm run build` 通过，仅 KaTeX/React warnings 与既有 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
@@ -135,6 +139,19 @@ git merge origin/main
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
 - 低污染探测：Telegram `getMe`、AxonHub `/v1/models`、邮件 TLS connect
+- `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
+
+2026-05-30 这轮 `b2e43955` 吸收后的最小收尾记录应包含：
+
+- apt 升级结果：`linux-libc-dev` 到 `6.12.90-2`，`node-shell-quote` 到 `1.7.4+~1.7.1-1+deb13u1`；无剩余 upgradable packages；`dpkg --audit` clean；failed units 为 0；手工 Node 22 未改动
+- pre-change snapshot commit：`c1e464d`
+- nanobot merge commit：`e81aeca5`
+- nanobot docs commit：`512bc960`
+- post-change snapshot commit：待本轮 clean-state snapshot 后补记
+- wiki commit：待本轮 wiki 提交后补记
+- 全量 Python / workspace tests / WebUI test / WebUI build 结果
+- `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
+- 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、邮件 TLS connect；AxonHub `/v1/models` 当前返回 `403 Forbidden`
 - `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
