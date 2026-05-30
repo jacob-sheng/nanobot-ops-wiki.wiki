@@ -73,7 +73,7 @@
 | Codex 最小恢复 | 恢复 `~/.codex` 的最小运行态并验证 `codex --version`，但不恢复 `sessions/` 历史 |
 | `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流；`nanobot` / `codex-listener` 这里也统一写官方仓，不再回退到个人 fork |
 | snapshot 自动提交 | `snapshot_source_machine.sh` 会在备份仓创建 Git commit 并 push，随后按健康门恢复运行栈 |
-| 最近实测基线 | 2026-05-30 升级后即将运行 clean-state snapshot；当前已知 pre-change snapshot 是 `c1e464d`，`nanobot main@512bc960` 已 clean，post-change snapshot commit 待补记 |
+| 最近实测基线 | 2026-05-30 snapshot `08d03bb` 捕获 `nanobot` commit `512bc960`，manifest 记录 `dirty_snapshot=false`，运行栈健康门一次通过 |
 
 当前 repo 分类：
 
