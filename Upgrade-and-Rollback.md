@@ -37,6 +37,11 @@ git merge origin/main
 - 2026-05-30 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、raw fallback degraded success、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 cron-based heartbeat、CLI Apps/MCP 统一、MCP presets、workspace access controls、Telegram webhook/ordered queue、WebUI media/workspaces/settings、provider `apiType` / `extraBody`、Step Plan、goal/subagent/concurrency、document extraction toggle、security/network fixes
 - 2026-05-30 验证基线：focused tests 为 `114 passed` / `27 passed` / `91 passed, 62 deselected` / `255 passed` / `95 passed` / `554 passed` / `94 passed`；全量 Python `pytest` 为 `3882 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 268 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
 - 2026-05-30 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` / 邮件 TLS connect 通过；AxonHub `/v1/models` 返回 `403 Forbidden`，按模型列表端点拒绝记录而非服务失败；post-change snapshot 是 `08d03bb`，捕获 `nanobot main@512bc960` 且 manifest 记录 `dirty_snapshot=false`
+- 2026-06-01 吸收到 `origin/main@0c6ce80a`；pre-change snapshot 是 `e5ac585`，安全锚点是 `safe-update-20260601-premerge-main`，集成分支是 `integrate-20260601-origin-main`，merge commit 是 `de4a0bb9`，本地文档提交是 `ea1f1330`
+- 2026-06-01 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、raw fallback degraded success、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 heartbeat hardening、v0.2.1 release notes、WebUI attachment/activity/settings polish、session turn-continuation、WebSocket/settings route extraction、provider/tool hardening、Matrix fixes、transcript/history improvements
+- 2026-06-01 heartbeat 误发根因：旧空 `HEARTBEAT.md` 模板未被上一版 gateway cron heartbeat 识别为空任务，模型生成 `All clear.` / `一切正常`，且旧路径依赖 evaluator 后置抑制；本轮采用上游 `_heartbeat_has_active_tasks()`、`default_notify=False` 和 message-tool suppress-delivery 后，live `HEARTBEAT.md` 判定为 no active tasks
+- 2026-06-01 验证基线：heartbeat/cron/Dream focused tests 为 `24 passed, 63 deselected`；evaluator/message-tool focused tests 为 `30 passed`；merge-risk focused tests 为 `502 passed, 5 warnings`；全量 Python `pytest` 为 `3925 passed, 3 skipped, 127 warnings`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 306 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
+- 2026-06-01 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` / 邮件 TLS connect 通过；重启后日志没有新的 `Response to telegram:user: All clear` / `一切正常`；post-change snapshot 待 clean-state 脚本完成后补记
 - 2026-05-24 先完成 Debian package 更新，再吸收到 `origin/main@ec992322`；pre-change snapshot 是 `53d7169`，安全锚点是 `safe-update-20260524-premerge-main`，集成分支是 `integrate-20260524-origin-main`，merge commit 是 `3f902538`
 - 2026-05-24 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 pairing、goal/long_task、CLI apps、Signal channel、provider image-generation、Weixin poll expiry 修复、WebUI streaming/sidebar/settings、exec/web safety hardening
 - 2026-05-24 验证基线：focused tests 为 `322 passed` / `1096 passed`；全量 Python `pytest` 为 `3709 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `189 passed`；`npm run build` 通过，仅 KaTeX/React warnings 与既有 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
@@ -152,6 +157,20 @@ git merge origin/main
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
 - 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、邮件 TLS connect；AxonHub `/v1/models` 当前返回 `403 Forbidden`
+- `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
+
+2026-06-01 这轮 `0c6ce80a` 吸收和 heartbeat 误发修复后的最小收尾记录应包含：
+
+- apt 检查结果：索引已刷新；无剩余 upgradable packages；`apt-get -s upgrade` 为 `0 upgraded, 0 newly installed, 0 to remove`；`dpkg --audit` clean；failed units 为 0；手工 Node 22 与用户级 `@openai/codex` 未改动
+- pre-change snapshot commit：`e5ac585`
+- nanobot merge commit：`de4a0bb9`
+- nanobot docs commit：`ea1f1330`
+- post-change snapshot commit：待脚本完成后补记
+- wiki commit：待本页提交后补记
+- 全量 Python / workspace tests / WebUI test / WebUI build 结果
+- `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
+- heartbeat 根因和修复证据：live `HEARTBEAT.md` 判定为 no active tasks；重启后日志没有新的 `All clear` / `一切正常` 外发
+- 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、邮件 TLS connect
 - `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
