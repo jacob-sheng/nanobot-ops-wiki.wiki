@@ -42,6 +42,11 @@ git merge origin/main
 - 2026-06-01 heartbeat 误发根因：旧空 `HEARTBEAT.md` 模板未被上一版 gateway cron heartbeat 识别为空任务，模型生成 `All clear.` / `一切正常`，且旧路径依赖 evaluator 后置抑制；本轮采用上游 `_heartbeat_has_active_tasks()`、`default_notify=False` 和 message-tool suppress-delivery 后，live `HEARTBEAT.md` 判定为 no active tasks
 - 2026-06-01 验证基线：heartbeat/cron/Dream focused tests 为 `24 passed, 63 deselected`；evaluator/message-tool focused tests 为 `30 passed`；merge-risk focused tests 为 `502 passed, 5 warnings`；全量 Python `pytest` 为 `3925 passed, 3 skipped, 127 warnings`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 306 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
 - 2026-06-01 服务状态：重启后 `nanobot-gateway` / `codex-listener` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` / 邮件 TLS connect 通过；重启后日志没有新的 `Response to telegram:user: All clear` / `一切正常`；post-change snapshot 是 `1125973`，捕获 `nanobot main@ea1f1330` 且 manifest 记录 `dirty_snapshot=false`
+- 2026-06-02 吸收到 `origin/main@456ed77e`；pre-change snapshot 是 `459d447`，安全锚点是 `safe-update-20260602-premerge-main`，集成分支是 `integrate-20260602-origin-main`，merge commit 是 `031e02fd`，本地文档提交是 `de8d4463`
+- 2026-06-02 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、raw fallback degraded success、`/switch`、Dream `semantic_only`、cron Dream direct runtime、heartbeat 空任务不调用模型不外发、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 runtime event bus / WebUI state 解耦、WebSocket HTTP handler 拆分、WebUI prompt rail / media replay / startup fetch 修复、memory cursor allocation 串行化、Volcengine web search provider、DingTalk group isolation、Napcat channel、read_file offload loop fix
+- 2026-06-02 主要冲突决策：`nanobot/agent/loop.py` 采用上游 runtime event bus 和 WebUI event subscription，同时保留本地 session close jobs、session scratchpad coordinator、semantic memory tools、inbound `session_metadata`、auto-capture；`nanobot/agent/memory.py` 采用上游 append lock 串行化 cursor+history 写入，同时保留本地结构化 `session_close`、raw fallback degraded 审计字段、Dream semantic state、transient-session policy、Mem0/NIM hooks
+- 2026-06-02 验证基线：runtime/WebUI focused `229 passed`；memory/session/`/new` `86 passed`；heartbeat/cron/Dream `45 passed, 92 deselected`；channels `219 passed, 5 warnings`；tools `214 passed`；security/workspace/runner `117 passed`；providers `297 passed`；WebUI backend `101 passed`；全量 Python `pytest` 为 `3950 passed, 3 skipped, 133 warnings`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 320 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
+- 2026-06-02 服务状态：重启后 `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` / 邮件 TLS connect 通过；live `HEARTBEAT.md` 判定为 no active tasks；重启后日志没有新的 `All clear` / `一切正常` 外发；post-change snapshot 待 clean-state 快照后补记
 - 2026-05-24 先完成 Debian package 更新，再吸收到 `origin/main@ec992322`；pre-change snapshot 是 `53d7169`，安全锚点是 `safe-update-20260524-premerge-main`，集成分支是 `integrate-20260524-origin-main`，merge commit 是 `3f902538`
 - 2026-05-24 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 pairing、goal/long_task、CLI apps、Signal channel、provider image-generation、Weixin poll expiry 修复、WebUI streaming/sidebar/settings、exec/web safety hardening
 - 2026-05-24 验证基线：focused tests 为 `322 passed` / `1096 passed`；全量 Python `pytest` 为 `3709 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `189 passed`；`npm run build` 通过，仅 KaTeX/React warnings 与既有 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
@@ -170,6 +175,20 @@ git merge origin/main
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` 服务状态与 Weixin long-poll 日志
 - heartbeat 根因和修复证据：live `HEARTBEAT.md` 判定为 no active tasks；重启后日志没有新的 `All clear` / `一切正常` 外发
+- 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、邮件 TLS connect
+- `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
+
+2026-06-02 这轮 `456ed77e` 吸收后的最小收尾记录应包含：
+
+- apt 检查结果：索引已刷新；无剩余 upgradable packages；`apt-get -s upgrade` 为 `0 upgraded, 0 newly installed, 0 to remove`；`dpkg --audit` clean；failed units 为 0；手工 Node 22 与用户级 `@openai/codex` 未改动
+- pre-change snapshot commit：`459d447`
+- nanobot merge commit：`031e02fd`
+- nanobot docs commit：`de8d4463`
+- post-change snapshot commit：待 clean-state snapshot 后补记
+- wiki commit：待本轮 wiki 提交与 post-snapshot follow-up
+- 全量 Python / workspace tests / WebUI test / WebUI build 结果
+- `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 服务状态与 Weixin long-poll 日志
+- heartbeat 证据：live `HEARTBEAT.md` 判定为 no active tasks；重启后日志没有新的 `All clear` / `一切正常` 外发
 - 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、邮件 TLS connect
 - `docs/weixin-bridge-maintenance.md` 本轮仍不存在；以 `Weixin-Runbook.md` 为准
 

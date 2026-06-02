@@ -70,6 +70,7 @@
 - Dream 每 2 小时在 gateway 内部以 `system_event` 调度一次，当前是 `semantic_only`，只整理 Mem0，不写 Markdown memory 文件；该任务应直接调用 Dream runtime，不产生普通 `cron_dream` 聊天回复
 - Heartbeat 现在也是 gateway 内部 `system_event` cron job，读取 `~/.nanobot/workspace/HEARTBEAT.md`；空模板、仅注释、仅 Completed 条目时不调用模型也不外发，存在 `## Active Tasks` 的真实任务时才选一个可路由 channel 通知
 - 2026-06-01 合并到 `origin/main@0c6ce80a` 后，这套本地行为已再次回归验证；live `HEARTBEAT.md` 判定为 no active tasks，gateway 重启后没有新的 `All clear` / `一切正常` 外发。如果以后看到 `/new` 重新变成同步等待、cron Dream 开始写普通聊天回复、heartbeat 空任务还调用模型，或 heartbeat 重新依赖独立 service，按回归处理
+- 2026-06-02 合并到 `origin/main@456ed77e` 后，WebUI turn 状态改为由 gateway 内部 runtime event bus 驱动；服务名、channel 行为、`/new`、Dream、heartbeat 语义未改变，重启后 `nanobot-gateway` / `codex-listener` / 两个 timer 均为 active
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 
