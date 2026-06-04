@@ -1,6 +1,7 @@
 # Backup and Restore
 
 正式灾备基线：私有仓 **`jacob-sheng/nanobot-workspace-skills`**。  
+2026-06-04 评估过 Google Drive/rclone 副本后已撤回该需求；当前没有配置 GDrive remote、rclone crypt、Drive post-upload 或第二备份 timer。  
 本页只讲覆盖面和恢复语义，实际恢复步骤见 [Quick Start](Quick-Start) §1-§3。
 
 ---
@@ -45,6 +46,7 @@
 | `last_prepare.json` | 短期 callback 缓存 |
 | `bilibili-auth/qr.png` | 临时二维码 |
 | `hera-local-rsync-backup.*` 活动链路 | 已退役；系统里只保留 `.retired` 单元和 `local_rsync_stack_restore.sh` 操作材料，当前没有活动 backup timer，也没有 `local_rsync_stack_backup.sh` |
+| Google Drive / rclone 副本 | 2026-06-04 需求撤回；不作为当前备份覆盖面 |
 | `node_modules` / `__pycache__` | 可重建 |
 | 系统日志（journald） | 不属于应用层 |
 
@@ -73,7 +75,7 @@
 | Codex 最小恢复 | 恢复 `~/.codex` 的最小运行态并验证 `codex --version`，但不恢复 `sessions/` 历史 |
 | `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流；`nanobot` / `codex-listener` 这里也统一写官方仓，不再回退到个人 fork |
 | snapshot 自动提交 | `snapshot_source_machine.sh` 会在备份仓创建 Git commit 并 push，随后按健康门恢复运行栈 |
-| 最近实测基线 | 2026-06-02 post-change snapshot `0d0f588` 捕获 `nanobot` commit `de8d4463`，manifest 记录 `dirty_snapshot=false`，运行栈健康门一次通过 |
+| 最近实测基线 | 2026-06-02 post-change snapshot `0d0f588` 捕获 `nanobot` commit `de8d4463`，manifest 记录 `dirty_snapshot=false`，运行栈健康门一次通过；2026-06-04 基线待本轮 post-change snapshot 后补记 |
 
 当前 repo 分类：
 
@@ -100,6 +102,7 @@
 - 旧 `hera-local-rsync-backup.timer` 当前未安装/未启用；如果只看到 `.retired` 文件，这是预期状态
 - 运维约定：正式快照前应先清理并提交 `nanobot` 与 `nanobot-ops-wiki.wiki`，避免接受脏源仓快照
 - wiki 仍只靠远端 Git，不属于 snapshot/restore 真相面；但正式备份前后都应先 push，避免文档状态落后于机器真相
+- 当前没有 Drive post-upload 接线；`hera-skills-backup.timer` 仍只执行 GitHub snapshot 主路径和运行栈健康门
 - 手动：
 
 ```bash

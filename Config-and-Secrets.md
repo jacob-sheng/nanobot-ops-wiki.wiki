@@ -23,6 +23,8 @@
 | `~/.config/gws/` | Google Workspace CLI 认证（当前 skill 默认隐藏，但认证仍保留） | token 过期需按 CLI 提示重新授权 |
 | `~/.config/toot/` | Mastodon CLI 认证 | token 过期需重新授权 |
 
+当前没有配置 `~/.config/rclone/rclone.conf`、Google Drive remote、rclone crypt recovery 文件或 Drive 备份 secret；2026-06-04 评估后已撤回该备份通道需求。
+
 ## Secret 文件
 
 | 路径 | 用途 |
