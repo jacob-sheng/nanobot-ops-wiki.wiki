@@ -53,6 +53,7 @@ git merge origin/main
 - 2026-06-04 验证基线：Dream+Email focused `71 passed`；cron/heartbeat/Dream CLI `24 passed`；session `/new`/close jobs `22 passed`；MCP reconnect/probe `42 passed`；offset/auto-compact `93 passed`；memory/session focused `67 passed`；restart/switch `21 passed`；Dream session/builtin/Dream `42 passed`；Telegram/Weixin/Email/QQ channels `225 passed`；provider/tool/API `646 passed`；WebUI backend/settings/API `87 passed`；全量 Python `pytest` 为 `3991 passed, 3 skipped, 126 warnings`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 320 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning
 - 2026-06-04 服务状态：重启后 `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；重启后日志没有新的 `All clear` / `一切正常` 外发；低污染探测 `nanobot status` / `nanobot channels status` / Telegram `getMe` 通过；SMTP TLS connect 通过；IMAP 993 TCP 可达但 TLS handshake 超时，记录为外部邮件 IMAP/network condition，不作为 nanobot 更新回归
 - 2026-06-04 Google Drive 备份通道需求已撤回；本轮不新增 GDrive/rclone 备份，不生成 rclone remote / crypt recovery 文件；此前为评估安装的 Debian `rclone` 已 purge，系统包最终仍保持无新增备份组件
+- 2026-06-04 post-change snapshot 是 `49d91fe`，捕获 `nanobot main@38139932` 且 manifest 记录 `dirty_snapshot=false`；snapshot 健康门一次通过，恢复后 `nanobot-gateway` / `codex-listener` / 两个 timer 均 active，post-snapshot 日志仍无 heartbeat 误发或错误模式
 - 2026-05-24 先完成 Debian package 更新，再吸收到 `origin/main@ec992322`；pre-change snapshot 是 `53d7169`，安全锚点是 `safe-update-20260524-premerge-main`，集成分支是 `integrate-20260524-origin-main`，merge commit 是 `3f902538`
 - 2026-05-24 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 pairing、goal/long_task、CLI apps、Signal channel、provider image-generation、Weixin poll expiry 修复、WebUI streaming/sidebar/settings、exec/web safety hardening
 - 2026-05-24 验证基线：focused tests 为 `322 passed` / `1096 passed`；全量 Python `pytest` 为 `3709 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `189 passed`；`npm run build` 通过，仅 KaTeX/React warnings 与既有 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
@@ -204,8 +205,8 @@ git merge origin/main
 - pre-change snapshot commit：`0829112`
 - nanobot merge commit：`0a91d0bf`
 - nanobot docs commits：`90fa483f`、`38139932`
-- post-change snapshot commit：待本轮收尾补记
-- wiki commit：待本轮收尾补记
+- post-change snapshot commit：`49d91fe`
+- wiki commits：`609c992`、`842a2bf` + 本 post-snapshot follow-up
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 服务状态与 Weixin long-poll 日志
 - heartbeat 证据：重启后日志没有新的 `All clear` / `一切正常` 外发
