@@ -28,6 +28,7 @@
 | Cron 注册 | `~/.nanobot/workspace/cron/jobs.json` |
 | 去重状态 | `services/mastodon-daily-share/state.json`、`services/bilibili-daily-share/state.json` |
 | Telegram 重试队列 | `~/.nanobot/state/telegram_outbox.json` |
+| 媒体缓存 | `~/.nanobot/media/` 中单文件 `<= 5 MiB` 的媒体文件，保留 channel 子目录结构 |
 | Dream 版本历史 | `profiles/hera/home_overlay/.nanobot/workspace/.dream_git.tgz`（恢复时还原到 `~/.nanobot/workspace/.git`） |
 | 运维脚本 | `~/.local/bin/upload_skills_backup.sh`、`~/.local/bin/local_rsync_stack_restore.sh` |
 | 运行源码快照 | `profiles/hera/repo_sources/nanobot/`、`profiles/hera/repo_sources/codex-listener/`，由 `manifests/repos.lock.yaml` 锁定 commit / branch / dirty 状态 |
@@ -37,7 +38,8 @@
 | 内容 | 原因 |
 |---|---|
 | `~/.nanobot/weixin-auth/` | legacy bridge 时代状态，仅作迁移来源，不再作为正式快照输出 |
-| `~/.nanobot/media/` | 入站缓存，不是真相面 |
+| `~/.nanobot/media/` 中单文件 `> 5 MiB` 的文件 | 控制 GitHub snapshot 体积；历史文本仍会保留本地引用，但大媒体文件恢复后不保证存在 |
+| `~/.nanobot/media/**/*.lock`、`*.tmp`、`*.part` | 运行期临时/锁文件 |
 | `~/.nanobot/state/mem0/` | 不做 raw 快照；正式基线是 `semantic_memories.json` 逻辑导出 |
 | `profiles/hera/home_overlay/.nanobot/workspace/memory/MEMORY.md` 的 live 内容 | snapshot 会保留占位空文件；当前长期记忆真相面是 Mem0 + `history.jsonl` |
 | `~/.nanobot/backup/update-*` | 本地升级回滚档案，体积大，继续视为运维侧材料而非正式灾备面 |
@@ -69,6 +71,7 @@
 | Mem0 导入 | 从 `semantic_memories.json` 做逻辑导入，`MEMORY.md` 不是主记忆来源，也不保留 raw `history.db/qdrant` 内部状态 |
 | `/new` 降级审计 | LLM archive 失败但 raw archive 成功时仍恢复为成功归档；`history.jsonl` 中的 `session_close.archive_degraded=true` / `archive_fallback=raw` 是审计面，raw 对话原文不直接导入 Mem0 |
 | Telegram retry state | `~/.nanobot/state/telegram_outbox.json` 会随 home overlay 恢复，避免重试队列静默丢失 |
+| 媒体恢复 | `~/.nanobot/media/` 随 home overlay 恢复，但只覆盖单文件 `<= 5 MiB` 的 snapshot 内容；大文件媒体仍视为可丢弃缓存 |
 | Dream 历史恢复 | `workspace/.git` 不走通用 rsync，而是由 `.dream_git.tgz` 单独归档并恢复；老快照没有它时仍可恢复，只是没有历史版本 |
 | venv 重建 | bilibili-cli 按 lockfile 重建（固定 httpx backend），mastodon-cli / gws / summarize 全部重装 |
 | Helper CLI 锁版本 | Node 与 `gws` / `summarize` / `codex` 按 `helper_clis` 精确版本安装，不再默认装最新 |
