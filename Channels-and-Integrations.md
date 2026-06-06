@@ -13,6 +13,7 @@
 - 可靠投递由内置 `telegram` channel 自带的 send retry/outbox 承担
 - Telegram 默认入口是内置 `telegram` channel；`codex-listener` 仍保留，但不再依赖 `telegram_planbridge`
 - 旧快照可能仍带有 `telegram_planbridge` 材料，但默认 restore 已不再恢复它
+- 2026-06-06 起内置 `/skill` 命令可列出当前启用 skills；Telegram command routing 同时保留本地 `/switch`
 
 ### Weixin
 
