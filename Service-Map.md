@@ -73,6 +73,7 @@
 - 2026-06-02 合并到 `origin/main@456ed77e` 后，WebUI turn 状态改为由 gateway 内部 runtime event bus 驱动；服务名、channel 行为、`/new`、Dream、heartbeat 语义未改变，重启后 `nanobot-gateway` / `codex-listener` / 两个 timer 均为 active
 - 2026-06-04 合并到 `origin/main@d0eba7cd` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；Google Drive/rclone 备份需求已撤回，`hera-skills-backup.timer` 没有新增 Drive post-upload 阶段
 - 2026-06-06 合并到 `origin/main@73353785` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；新增 `/skill` 只是内置命令路由，不新增 systemd service 或外部 daemon
+- 2026-06-09 合并到 `origin/main@f3eb2aa0` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；desktop/WebUI、token usage heatmap、voice input/transcription 都是 `nanobot-gateway` / WebUI 内能力，不新增 systemd service、外部 daemon 或备份 timer
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 

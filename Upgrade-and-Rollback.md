@@ -60,6 +60,12 @@ git merge origin/main
 - 2026-06-06 验证基线：`py_compile` 和 `git diff --check` 通过；focused tests 为 `10 passed` / `39 passed` / `49 passed` / `89 passed` / `58 passed` / `100 passed` / `409 passed` / `113 passed` / `101 passed`；全量 Python `pytest` 为 `4039 passed, 3 skipped, 125 warnings`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `26 files passed, 325 tests passed`；`npm run build` 通过，仅 Vite chunk-size warning
 - 2026-06-06 运行态复核：重启后 `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；重启后日志没有新的 `All clear` / `一切正常` 外发，也没有 `WeChat login failed`、traceback、critical、error、exception、failed 等错误模式；低污染探测 `nanobot status`、`nanobot channels status`、Telegram `getMe`、SMTP TLS、IMAP TLS 均通过；系统复核为无可升级包、`apt-get -s upgrade` 为 `0 upgraded, 0 newly installed, 0 to remove`、`dpkg --audit` clean、failed units 为 0
 - 2026-06-06 post-change snapshot 是 `af42eea`，捕获 `nanobot main@e27771d0` 且 manifest 记录 `dirty_snapshot=false`；snapshot 健康门一次通过，恢复后 `nanobot-gateway` / `codex-listener` / 两个 timer 均 active，post-snapshot 日志仍无 heartbeat 误发或错误模式；post-snapshot 低污染探测 `nanobot status`、`nanobot channels status`、Telegram `getMe`、SMTP TLS、IMAP TLS 均通过
+- 2026-06-09 吸收到 `origin/main@f3eb2aa0`；pre-change snapshot 是 `1f1df01`，安全锚点是 `safe-update-20260609-premerge-main`，集成分支是 `integrate-20260609-origin-main`，merge commit 是 `4909dc4a`，本地文档提交是 `611a8a29`
+- 2026-06-09 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、raw fallback degraded success、`/switch`、Dream `semantic_only`、cron Dream direct runtime、heartbeat 空任务不调用模型不外发、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 OpenAI image 参数 null override、OpenAI-compatible `extra_query`、MCP unsafe HTTP/redirect guard、`reasoning_content` 空字符串保留、desktop/WebUI polish、WebUI token usage heatmap、shared voice input、transcription provider 扩展、OpenRouter STT、Xiaomi MiMo ASR、AssemblyAI transcription
+- 2026-06-09 主要冲突决策：`nanobot/agent/runner.py` 保留本地 finalization retry failure 不打断用户 turn 的行为，同时吸收上游 token usage estimate；`nanobot/cli/commands.py` 保留 cron Dream direct runtime，同时吸收上游 proactive WebUI metadata 和 shutdown `close_mcp()` / `flush_all()`；`tests/cli/test_commands.py` 合并本地 cron/Dream/heartbeat 覆盖和上游 proactive WebUI metadata 覆盖
+- 2026-06-09 验证基线：`py_compile` 和 `git diff --check` 通过；focused tests 为 `38 passed` / `176 passed` / `75 passed` / `117 passed` / `415 passed` / `122 passed`；全量 Python `pytest` 为 `4135 passed, 3 skipped, 125 warnings`；workspace tests 为 `13 passed`；WebUI `npm test` 为 `27 files passed, 375 tests passed`；`npm run build` 通过，仅 markdown vendor circular chunk 和 Vite chunk-size warnings
+- 2026-06-09 运行态复核：重启后 `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；重启后日志没有新的 `All clear` / `一切正常` 外发，也没有 `WeChat login failed`、traceback、critical、error、exception、failed 等错误模式；低污染探测 `nanobot status`、`nanobot channels status`、Telegram `getMe`、SMTP TLS、IMAP TLS 均通过；系统复核为无可升级包、`apt-get -s upgrade` 为 `0 upgraded, 0 newly installed, 0 to remove`、`dpkg --audit` clean、failed units 为 0
+- 2026-06-09 apt 记录：Debian package indexes 已刷新且无可升级包；Google Cloud SDK apt source 当次超时，apt 使用旧索引；手工 Node 22 与用户级 `@openai/codex` 未改动；未执行 `apt upgrade`
 - 2026-05-24 先完成 Debian package 更新，再吸收到 `origin/main@ec992322`；pre-change snapshot 是 `53d7169`，安全锚点是 `safe-update-20260524-premerge-main`，集成分支是 `integrate-20260524-origin-main`，merge commit 是 `3f902538`
 - 2026-05-24 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、`/switch`、Dream `semantic_only`、cron Dream direct runtime、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 pairing、goal/long_task、CLI apps、Signal channel、provider image-generation、Weixin poll expiry 修复、WebUI streaming/sidebar/settings、exec/web safety hardening
 - 2026-05-24 验证基线：focused tests 为 `322 passed` / `1096 passed`；全量 Python `pytest` 为 `3709 passed, 3 skipped`；workspace tests 为 `12 passed`；WebUI `npm test` 为 `189 passed`；`npm run build` 通过，仅 KaTeX/React warnings 与既有 Vite chunk-size warning；系统 post-check 为无可升级包、`dpkg --audit` clean、failed units 为 0
@@ -231,6 +237,20 @@ git merge origin/main
 - `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 服务状态与 Weixin long-poll 日志
 - heartbeat 证据：重启后日志没有新的 `All clear` / `一切正常` 外发
 - 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、SMTP TLS connect；IMAP 993 TLS handshake 若仍超时，继续作为外部邮件网络/服务条件跟踪
+- `docs/weixin-bridge-maintenance.md` 本轮若仍不存在，以 `Weixin-Runbook.md` 为准
+
+2026-06-09 这轮 `f3eb2aa0` 吸收后的最小收尾记录应包含：
+
+- apt 检查结果：Debian 索引已刷新；Google Cloud SDK apt source 当次超时并沿用旧索引；无剩余 upgradable packages；`apt-get -s upgrade` 为 `0 upgraded, 0 newly installed, 0 to remove`；手工 Node 22 与用户级 `@openai/codex` 未改动
+- pre-change snapshot commit：`1f1df01`
+- nanobot merge commit：`4909dc4a`
+- nanobot docs commit：`611a8a29`
+- post-change snapshot commit：待 post snapshot 完成后补记
+- wiki commit：本轮 wiki 提交 + post-snapshot follow-up
+- 全量 Python / workspace tests / WebUI test / WebUI build 结果
+- `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 服务状态与 Weixin long-poll 日志
+- heartbeat 证据：重启后日志没有新的 `All clear` / `一切正常` 外发
+- 低污染探测：`nanobot status`、`nanobot channels status`、Telegram `getMe`、SMTP TLS connect、IMAP TLS connect
 - `docs/weixin-bridge-maintenance.md` 本轮若仍不存在，以 `Weixin-Runbook.md` 为准
 
 `working tree is dirty` 在快照阶段应视为流程没收干净；先处理源仓，再接受该次正式备份。这是运维规范，不是脚本硬拦截。
