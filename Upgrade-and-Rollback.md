@@ -66,6 +66,7 @@ git merge origin/main
 - 2026-06-13 验证基线：`py_compile` 和 `git diff --check` 通过；focused tests 为 `91 passed` / `30 passed` / `61 passed` / `144 passed` / `151 passed` / `276 passed` / `220 passed` / `290 passed`；全量 Python `pytest` 为 `4323 passed, 3 skipped, 124 warnings`；workspace tests 为 `13 passed`；WebUI `npm test` 为 `27 files passed, 395 tests passed`；`npm run build` 通过，仅 markdown vendor circular chunk 和 Vite chunk-size warnings
 - 2026-06-13 运行态复核：重启后 `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 均 active；gateway 日志有 `weixin | channel starting with long-poll...` 和 Telegram connected；重启后日志没有新的 `All clear` / `一切正常` 外发，也没有 `WeChat login failed`、traceback、critical、error、failed 等错误模式；低污染探测 `/opt/ai-stack/nanobot/.venv/bin/nanobot status`、`channels status`、Telegram `getMe`、SMTP TLS、IMAP TLS 均通过；系统复核为无可升级包、`apt-get -s upgrade` 为 `0 upgraded, 0 newly installed, 0 to remove`、`dpkg --audit` clean、failed units 为 0
 - 2026-06-13 apt 记录：升级 `libssl-dev`、`libssl3t64`、`openssl-provider-legacy`、`openssl` 到 `3.5.6-1~deb13u2`；手工 Node 22 与用户级 `@openai/codex` 未改动；未执行 `full-upgrade`
+- 2026-06-13 post-change snapshot 是 `7ef887e`，捕获 `nanobot main@89dd308c` 且 manifest 记录 `dirty_snapshot=false`；snapshot 健康门一次通过，恢复后 `nanobot-gateway` / `codex-listener` / 两个 timer 均 active，post-snapshot 日志仍无 heartbeat 误发或错误模式；media overlay 纳入 90 个单文件 `<= 5 MiB` 的媒体文件，总计约 15 MiB
 - 2026-06-09 吸收到 `origin/main@f3eb2aa0`；pre-change snapshot 是 `1f1df01`，安全锚点是 `safe-update-20260609-premerge-main`，集成分支是 `integrate-20260609-origin-main`，merge commit 是 `4909dc4a`，本地文档提交是 `611a8a29`
 - 2026-06-09 本轮保留 AxonHub custom provider、Mem0/NVIDIA NIM、session scratchpad + promotion、async `/new`、raw fallback degraded success、`/switch`、Dream `semantic_only`、cron Dream direct runtime、heartbeat 空任务不调用模型不外发、Weixin direct channel、email whitelist + `email-ops`、Tavily grounding、disabled `google-workspace` / `Exa-Search`；吸收上游 OpenAI image 参数 null override、OpenAI-compatible `extra_query`、MCP unsafe HTTP/redirect guard、`reasoning_content` 空字符串保留、desktop/WebUI polish、WebUI token usage heatmap、shared voice input、transcription provider 扩展、OpenRouter STT、Xiaomi MiMo ASR、AssemblyAI transcription
 - 2026-06-09 主要冲突决策：`nanobot/agent/runner.py` 保留本地 finalization retry failure 不打断用户 turn 的行为，同时吸收上游 token usage estimate；`nanobot/cli/commands.py` 保留 cron Dream direct runtime，同时吸收上游 proactive WebUI metadata 和 shutdown `close_mcp()` / `flush_all()`；`tests/cli/test_commands.py` 合并本地 cron/Dream/heartbeat 覆盖和上游 proactive WebUI metadata 覆盖
@@ -266,7 +267,7 @@ git merge origin/main
 - pre-change snapshot commit：`9789e15`
 - nanobot merge commit：`b455337e`
 - nanobot docs commit：本轮 `LOCAL_PATCHES.md` commit
-- post-change snapshot commit：待 clean-tree snapshot 后补记
+- post-change snapshot commit：`7ef887e`
 - wiki commit：本轮文档 commit + post-snapshot follow-up
 - 全量 Python / workspace tests / WebUI test / WebUI build 结果
 - `nanobot-gateway` / `codex-listener` / `daily-digest.timer` / `hera-skills-backup.timer` 服务状态与 Weixin long-poll 日志
