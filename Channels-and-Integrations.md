@@ -48,6 +48,7 @@
   - `~/.nanobot/workspace/skills/email-ops/`
   - 常用命令：`list` `search` `read --ref MAILBOX:UID` `reply --ref MAILBOX:UID` `send`
 - 附件：允许 PDF、Office 文档和图片，单附件 8 MiB 上限
+- 2026-06-13 上游 Email post-action / IMAP MOVE 能力已吸收进代码；现网仍以当前 config 为准，owner/external 白名单、thread policy 和 `email-ops` 手工 skill 语义不变
 
 ---
 
@@ -83,6 +84,7 @@
 - 文件格式：一行一个 key，允许空行和 `#` 注释
 - 运行时会每次重新读取 `~/tavily.key`，新增 key 无需重启即可纳入轮询
 - 正常 agent 使用结果 `title/url/snippet` 做 grounding，不把 provider summary 当权威来源
+- 2026-06-13 上游新增/调整 Exa、Bocha 等 search provider 支持；本机现网 grounding 仍首选 Tavily skill，`Exa-Search` 继续 reversible disable
 
 ### Exa-Search（当前停用）
 
@@ -105,6 +107,8 @@
 | 主聊天 provider | AxonHub custom |
 | 默认模型 | `ollama/kimi-k2.5` |
 | semantic memory embeddings | NVIDIA NIM（`~/NIM.key`） |
+
+- 2026-06-13 已吸收上游 provider fallback / stream timeout、多 custom OpenAI-compatible provider、StepFun/SiliconFlow ASR 等更新；当前默认聊天 provider 仍是 AxonHub custom，语音/转录能力不新增独立 service。
 
 ## 长期记忆
 

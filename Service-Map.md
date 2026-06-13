@@ -74,6 +74,7 @@
 - 2026-06-04 合并到 `origin/main@d0eba7cd` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；Google Drive/rclone 备份需求已撤回，`hera-skills-backup.timer` 没有新增 Drive post-upload 阶段
 - 2026-06-06 合并到 `origin/main@73353785` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；新增 `/skill` 只是内置命令路由，不新增 systemd service 或外部 daemon
 - 2026-06-09 合并到 `origin/main@f3eb2aa0` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；desktop/WebUI、token usage heatmap、voice input/transcription 都是 `nanobot-gateway` / WebUI 内能力，不新增 systemd service、外部 daemon 或备份 timer
+- 2026-06-13 合并到 `origin/main@7ff8e02e` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；cron session binding、Email post-action、WebUI fork/segmented transcript、provider fallback/search/ASR 都运行在现有 `nanobot-gateway` / WebUI 内，不新增 systemd service、外部 daemon 或备份 timer
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 
