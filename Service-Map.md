@@ -75,6 +75,7 @@
 - 2026-06-06 合并到 `origin/main@73353785` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；新增 `/skill` 只是内置命令路由，不新增 systemd service 或外部 daemon
 - 2026-06-09 合并到 `origin/main@f3eb2aa0` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；desktop/WebUI、token usage heatmap、voice input/transcription 都是 `nanobot-gateway` / WebUI 内能力，不新增 systemd service、外部 daemon 或备份 timer
 - 2026-06-13 合并到 `origin/main@7ff8e02e` 后，服务名、channel 行为、`/new`、Dream、heartbeat 语义仍未改变；cron session binding、Email post-action、WebUI fork/segmented transcript、provider fallback/search/ASR 都运行在现有 `nanobot-gateway` / WebUI 内，不新增 systemd service、外部 daemon 或备份 timer
+- 2026-06-13 NO_SHARE / Dream hotfix 后，curated share cron 不再复用用户 bound session，也不允许模型通过 `message` tool 绕过 curated-share handler；手动 `/dream` 仍是异步命令体验，但后台统一走 direct Dream runtime，不再走普通聊天 prompt session
 
 ### workspace cron（`~/.nanobot/workspace/cron/jobs.json`）
 
@@ -82,11 +83,13 @@
 |---|---|---|
 | `dream` | 每 2 小时 | protected system job；直接调用 Dream runtime，`semantic_only` |
 | `heartbeat` | 默认每 30 分钟 | protected system job；检查 `HEARTBEAT.md`，空/注释/Completed-only 直接跳过，只在有 `## Active Tasks` 内容时发出提醒 |
-| `mastodon_daily_share` | 08:00-20:00 随机 | 扫 Mastodon 首页，挑值得看的内容 → Telegram 主发 + Weixin 镜像 |
-| `bilibili_daily_share` | 08:00-20:00 随机 | 扫 Bilibili 首页推荐 → Telegram 主发 + Weixin 镜像 |
+| `mastodon_daily_share` | 08:00-20:00 随机 | isolated transient/ephemeral 执行；扫 Mastodon 首页，挑值得看的内容 → curated handler Telegram 主发 + Weixin 镜像 |
+| `bilibili_daily_share` | 08:00-20:00 随机 | isolated transient/ephemeral 执行；扫 Bilibili 首页推荐 → curated handler Telegram 主发 + Weixin 镜像 |
 
 两条分享任务的共同特征：
 - `sendProgress=false`，只外发最终分享文本
+- `NO_SHARE` 是完全静默哨兵；只有 curated handler 可以发布最终分享或 Bilibili 登录提醒
+- 执行期间 suppress `message` tool delivery，provider retry-wait notice 也不外发；origin channel/chat/thread metadata 仍用于最终发布目标
 - 去重状态在 `~/.nanobot/workspace/services/<name>/state.json`
 - `last_prepare.json` 是短期缓存，不属于备份面
 

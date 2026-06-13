@@ -66,6 +66,7 @@
 - ✅ 支持：时间线读取、通知、搜索、follow、favourite、bookmark
 - ❌ 不支持：reply、私信、删除、批量运营
 - 后台任务：`mastodon_daily_share`（cron），每天随机扫首页时间线 → Telegram + Weixin
+- curated share 执行必须隔离于用户会话；`NO_SHARE` 静默，最终只有 curated handler 能按原 origin metadata 发布分享
 
 ### Bilibili
 
@@ -76,6 +77,7 @@
   - venv：`~/.nanobot/venvs/bilibili-cli/`（按 lockfile 重建，固定 `httpx` backend）
 - 后台任务：`bilibili_daily_share`（cron），每天随机扫首页推荐 → Telegram + Weixin
 - 登录失效时只发 Telegram 提醒，24h 不重复
+- curated share 执行必须隔离于用户会话；`NO_SHARE` 静默，登录提醒和真实分享都只能由 curated handler 发出
 
 ### Tavily grounding（现网联网检索）
 
@@ -120,5 +122,5 @@
   - 不会把每轮聊天直接自动写进 Mem0
   - `/new` 先立刻开启新会话，再在后台执行 `archive -> promotion -> session_close`
   - `/new status` / `/new retry` 用于查看和重试后台 close-job
-- Dream 每 2 小时运行一次，当前是 `semantic_only`，只整理 Mem0，不写 `SOUL.md` / `USER.md` / `MEMORY.md`
+- Dream 每 2 小时运行一次，当前是 `semantic_only`，只整理 Mem0，不写 `SOUL.md` / `USER.md` / `MEMORY.md`；手动 `/dream` 也走 direct Dream runtime，但保持异步返回体验
 - 天气、新闻、一次性流水**不进**长期记忆

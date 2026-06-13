@@ -79,6 +79,7 @@
 | `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流；`nanobot` / `codex-listener` 这里也统一写官方仓，不再回退到个人 fork |
 | snapshot 自动提交 | `snapshot_source_machine.sh` 会在备份仓创建 Git commit 并 push，随后按健康门恢复运行栈 |
 | 最近实测基线 | 2026-06-13 post-change snapshot `7ef887e` 捕获 `nanobot` commit `89dd308c`，manifest 记录 `dirty_snapshot=false`，运行栈健康门一次通过；`~/.nanobot/media/` 纳入 90 个单文件 `<= 5 MiB` 的媒体文件，总计约 15 MiB |
+| 当前 hotfix 待 snapshot 基线 | 2026-06-13 NO_SHARE / Dream / Archive hotfix pre-change snapshot 是 `a24b188`，nanobot commit 是 `00052f09`；post-change clean snapshot 待本轮运行后补记 |
 
 当前 repo 分类：
 
