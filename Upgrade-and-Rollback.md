@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-06-14 OCI 迁移
+
+- 目标机：OCI `161.33.158.89`，初始 SSH 用户 `ubuntu`，运行用户/home 为 `ubuntu` / `/home/ubuntu`。
+- 源机状态：切换后 `nanobot-gateway`、`codex-listener`、`daily-digest.timer`、`hera-skills-backup.timer` 已 stop + disable，文件不删，作为离线回滚点。
+- 恢复脚本补强：
+  - `75f6e13` 增加 `--target-home` / `--defer-start` 和 GH CLI auth snapshot/restore 面。
+  - `dbe81b6` 修正 Node 22 tarball 下载到临时路径后的 checksum 校验。
+  - `9ea7053` 将 `codex` / `gws` / `summarize` 链到 `/usr/local/bin`，并确保 deferred restore 后默认 `xray.service` 不保持 active。
+- pre-migration snapshot：`e7fdb42`；pre-cutover snapshot：`47293dc`。
+- codex-listener 迁移修正：源机 `b6de12c` 将 `Codex-Listener` skill 示例路径改为 `$HOME/.nanobot/workspace`；OCI runtime 等价树为 `ffee690`。
+- final OCI post-change snapshot：`97a5f17`，manifest 记录 `source_home=/home/ubuntu`、`nanobot.dirty_snapshot=false`、`codex-listener.dirty_snapshot=false`。
+- 切换后验证：OCI `nanobot-gateway`、`codex-listener`、`daily-digest.timer`、`hera-skills-backup.timer` active；`systemctl --failed` 为 0；`dpkg --audit` clean；`apt list --upgradable` 为 0；Telegram `getMe` 正常；SMTP SSL login 正常；IMAP TLS login/select 正常；gateway 日志有 Telegram connected 和 Weixin long-poll，无新的 `NO_SHARE`、`All clear`、`一切正常`、`WeChat login failed`、traceback/critical/error。
+- 回滚：旧源机仍保留完整文件和服务单元；如需回滚，在 OCI 停止四个生产单元并在旧源机重新 enable/start 四个单元。不要同时启动两边 Telegram/Weixin/Email/cron。
+
 ## nanobot 上游更新
 
 ```bash

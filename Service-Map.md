@@ -4,6 +4,13 @@
 
 ---
 
+## 当前生产点
+
+- 当前生产机：OCI `161.33.158.89`
+- Linux 用户/home：`ubuntu` / `/home/ubuntu`
+- 旧源机：`nanobot-gateway`、`codex-listener`、`daily-digest.timer`、`hera-skills-backup.timer` 已 stop + disable，文件保留为离线回滚点
+- 不开放 WebUI/API 公网入口；外部入口仍是 Telegram / Weixin / Email
+
 ## 架构总览
 
 ``` 
@@ -108,8 +115,8 @@
 |---|---|
 | `/opt/ai-stack/nanobot` | 主程序源码（fork of HKUDS/nanobot） |
 | `/opt/ai-stack/codex-listener` | 任务桥源码 |
-| `~/nanobot-workspace-skills` | 私有灾备控制仓 |
-| `~/nanobot-ops-wiki.wiki` | 本 wiki（GitHub Wiki checkout） |
+| `/home/ubuntu/nanobot-workspace-skills` | OCI 私有灾备控制仓 |
+| `~/nanobot-ops-wiki.wiki` | 本 wiki（GitHub Wiki checkout；不属于 snapshot 真相面） |
 
 ## 关系速记
 

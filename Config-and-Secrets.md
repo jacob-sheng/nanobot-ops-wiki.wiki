@@ -22,6 +22,7 @@
 | `~/.nanobot/bilibili-auth/` | Bilibili cookie | 过期后自动任务会发 Telegram 提醒 |
 | `~/.config/gws/` | Google Workspace CLI 认证（当前 skill 默认隐藏，但认证仍保留） | token 过期需按 CLI 提示重新授权 |
 | `~/.config/toot/` | Mastodon CLI 认证 | token 过期需重新授权 |
+| `~/.config/gh/config.yml`、`~/.config/gh/hosts.yml` | GitHub CLI 认证；用于恢复机继续 push snapshot | 权限 `600`，不记录 token 真值；迁移后需 `gh auth setup-git` 或等价 git credential helper |
 
 当前没有配置 `~/.config/rclone/rclone.conf`、Google Drive remote、rclone crypt recovery 文件或 Drive 备份 secret；2026-06-04 评估后已撤回该备份通道需求。
 
@@ -60,6 +61,8 @@
 | `~/nanobot-workspace-skills/skills/Exa-Search/` | 保留的 Exa restore 来源 |
 | `profiles/hera/mem0/semantic_memories.json` | 私有备份仓里的 Mem0 导出 |
 
+当前生产机是 OCI `161.33.158.89`，运行用户/home 为 `ubuntu` / `/home/ubuntu`。恢复脚本不再假定 `/home/Hera`，应通过 `--target-home` 或目标机 `getent passwd` 决定 home。
+
 ## 当前记忆真相面
 
 - 普通聊天的长期事实主库是 Mem0，不是 `memory/MEMORY.md`
@@ -73,5 +76,6 @@
 
 - `weixin`、`weixin-auth`、`bilibili-auth`、`gws`、`toot`、`summarize` 目录保持最小权限（700/600）
 - `/etc/default/nanobot` 的 secret 由 restore 脚本自动 `chmod 600`
-- `~/email.key` 由 restore 脚本自动 `chown Hera:Hera` 并 `chmod 600`
+- `~/email.key` 由 restore 脚本自动 `chown <target-user>:<target-user>` 并 `chmod 600`
+- `~/.config/gh/config.yml` 和 `~/.config/gh/hosts.yml` 由 snapshot/restore 保持 `600`
 - 正式恢复基线在私有仓 `jacob-sheng/nanobot-workspace-skills`

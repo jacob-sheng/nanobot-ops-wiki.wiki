@@ -23,7 +23,9 @@ cd nanobot-workspace-skills
 ### 3. 一键恢复
 
 ```bash
-sudo ./scripts/bootstrap_restore.sh --user Hera
+TARGET_USER="$(id -un)"
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+sudo ./scripts/bootstrap_restore.sh --user "$TARGET_USER" --target-home "$TARGET_HOME"
 ```
 
 这条命令会自动完成以下全部步骤：
@@ -36,7 +38,7 @@ sudo ./scripts/bootstrap_restore.sh --user Hera
 | Helper CLI | 按 `manifests/repos.lock.yaml -> helper_clis` 安装 manifest 锁定的 `gws`、`summarize`、`codex`；Mastodon / Bilibili 维持现有链路 |
 | Home overlay | 恢复 `~/.nanobot/config.json`、skills、sessions、weixin、bilibili-auth、最小 `~/.codex/` 运行态等 |
 | Root overlay | 恢复 systemd units、`/etc/default/nanobot`、journald 日志策略 |
-| 路径改写 | 自动把快照里的用户名/路径替换为当前机器的值 |
+| 路径改写 | 自动把快照里的用户名/路径替换为当前机器的 `--user` / `--target-home` |
 | Mem0 | 导入语义记忆到 Qdrant |
 | Weixin 迁移兼容 | 如果快照里只有 legacy `weixin-auth`，自动迁移成 `~/.nanobot/weixin/account.json` |
 | 服务启动 | enable units，按 `codex-listener` → `gateway` 起栈并做健康检查，最后再启动 timers |
@@ -104,16 +106,16 @@ sudo systemctl restart daily-digest.timer
 
 ```bash
 # 用和灾备/恢复同一套顺序与健康门拉起整栈
-sudo /home/Hera/nanobot-workspace-skills/scripts/manage_runtime_stack.sh \
+sudo "$HOME/nanobot-workspace-skills/scripts/manage_runtime_stack.sh" \
   restore-start \
-  --home /home/Hera
+  --home "$HOME"
 ```
 
 ### 7. 手动补发一次天气
 
 ```bash
-sudo -u Hera -H /opt/ai-stack/nanobot/.venv/bin/python \
-  /home/Hera/.nanobot/workspace/services/daily-digest/daily_digest.py
+sudo -u "$(id -un)" -H /opt/ai-stack/nanobot/.venv/bin/python \
+  "$HOME/.nanobot/workspace/services/daily-digest/daily_digest.py"
 ```
 
 ---

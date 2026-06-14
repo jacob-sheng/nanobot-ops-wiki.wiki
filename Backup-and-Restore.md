@@ -6,6 +6,15 @@
 
 ---
 
+## 当前生产基线
+
+- 2026-06-14 已迁移到 OCI `161.33.158.89`，运行用户 `ubuntu`，home 为 `/home/ubuntu`。
+- 旧源机四个生产单元 `nanobot-gateway`、`codex-listener`、`daily-digest.timer`、`hera-skills-backup.timer` 已 stop + disable，文件保留为离线回滚点。
+- 当前恢复脚本支持 `--target-home <path>` 与 `--defer-start`；OCI 影子恢复使用 `/home/ubuntu/nanobot-workspace-skills/scripts/bootstrap_restore.sh --user ubuntu --target-home /home/ubuntu --defer-start`，避免双活。
+- 迁移前恢复脚本修复：`dbe81b6` 修正 Node 22 临时下载文件 checksum 校验；`9ea7053` 将 npm global helper CLI 链到 `/usr/local/bin`，并阻止 Xray 默认服务在 deferred restore 后保持 active。
+- 迁移锚点：pre-migration snapshot `e7fdb42`，pre-cutover snapshot `47293dc`，final OCI post-change snapshot `97a5f17`。
+- final OCI snapshot manifest：`source_home=/home/ubuntu`，`nanobot.dirty_snapshot=false`，`codex-listener.dirty_snapshot=false`；媒体缓存 90 个文件，单文件 `>5 MiB` 为 0。
+
 ## 快照覆盖面
 
 ### ✅ 纳入快照
@@ -17,6 +26,7 @@
 | 系统 overlay | `profiles/hera/root_overlay/`（systemd units、`/etc/default/nanobot`、journald conf） |
 | 语义记忆 | `profiles/hera/mem0/semantic_memories.json` |
 | Secrets | `profiles/hera/secrets/` |
+| GitHub CLI auth | `~/.config/gh/config.yml`、`~/.config/gh/hosts.yml`，权限 `600`，用于恢复机继续 push snapshot |
 | 源码锁定 | `manifests/repos.lock.yaml`（区分 `upstream` 与 `bundled` repo，并记录 `bundle_path`） |
 | Helper CLI 版本 | `manifests/repos.lock.yaml -> helper_clis`（Node + 当前 source-machine PATH 实际命中的 `gws` / `summarize` / `codex` 版本） |
 | 登录态 | `~/.nanobot/weixin/`、`~/.nanobot/bilibili-auth/`、`~/.config/gws/`、`~/.config/toot/` |
@@ -59,6 +69,8 @@
 | 原则 | 说明 |
 |---|---|
 | bundled-source restore | 默认按 `bundle_path` 里的源码快照恢复，单一控制仓就是主要 restore 真相面 |
+| target home 自适应 | 新机器不再假定 `/home/Hera`；恢复时用 `--target-home` 或 `getent passwd` 发现目标 home，并重写 systemd、home overlay、`/etc/default/nanobot` 等路径 |
+| deferred restore | 影子恢复用 `--defer-start`，只恢复文件、权限、venv、Mem0、systemd unit，不 enable/start Telegram/Weixin/Email/cron 主链路 |
 | upstream 协同 | `track_mode=upstream` 的仓库会先 clone upstream，再覆盖 bundled source，恢复后保持 clean repo |
 | dirty 也恢复 | 如果源码仓在快照时有未提交改动，恢复脚本会带回那个精确的 bundled worktree |
 | 全栈冻结快照 | 备份前先停 `daily-digest.timer` / `hera-skills-backup.timer`，再整栈 stop `nanobot-gateway` → `codex-listener` |
@@ -78,8 +90,7 @@
 | Codex 最小恢复 | 恢复 `~/.codex` 的最小运行态并验证 `codex --version`，但不恢复 `sessions/` 历史 |
 | `restore_url` 兼容字段 | 旧字段仍保留在 manifest，但主要用于审计和兼容旧恢复流；`nanobot` / `codex-listener` 这里也统一写官方仓，不再回退到个人 fork |
 | snapshot 自动提交 | `snapshot_source_machine.sh` 会在备份仓创建 Git commit 并 push，随后按健康门恢复运行栈 |
-| 最近实测基线 | 2026-06-13 post-change snapshot `7ef887e` 捕获 `nanobot` commit `89dd308c`，manifest 记录 `dirty_snapshot=false`，运行栈健康门一次通过；`~/.nanobot/media/` 纳入 90 个单文件 `<= 5 MiB` 的媒体文件，总计约 15 MiB |
-| 当前 hotfix snapshot 基线 | 2026-06-13 NO_SHARE / Dream / Archive hotfix pre-change snapshot 是 `a24b188`；post-change snapshot `8f4924f` 捕获 `nanobot` commit `00052f09`，manifest 记录 `dirty_snapshot=false`；`~/.nanobot/media/` 仍纳入 90 个单文件 `<= 5 MiB` 的媒体文件，总计约 15 MiB |
+| 当前 OCI post-change snapshot 基线 | 2026-06-14 final snapshot `97a5f17` 捕获 OCI 生产机状态，manifest 记录 `source_home=/home/ubuntu`、`nanobot.dirty_snapshot=false`、`codex-listener.dirty_snapshot=false`；`~/.nanobot/media/` 纳入 90 个单文件 `<= 5 MiB` 的媒体文件，总计约 15 MiB |
 
 当前 repo 分类：
 
@@ -119,7 +130,7 @@ cd ~/nanobot-workspace-skills
 ```bash
 git clone https://github.com/jacob-sheng/nanobot-workspace-skills.git
 cd nanobot-workspace-skills
-sudo ./scripts/bootstrap_restore.sh --user Hera
+sudo ./scripts/bootstrap_restore.sh --user <linux-user> --target-home <home-path>
 ```
 
 详细恢复流程见 [Quick Start](Quick-Start) §1-§3。
